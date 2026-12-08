@@ -1,5 +1,18 @@
 == Changelog ==
 
+= 2.1.6 =
+* New: Connect your AI app to MotionKit over MCP and build animations from its chat, on every plan. Plan limits apply when you publish.
+* New: Open the full MotionKit editor inside your AI app's chat, and choose the site by workspace and folder.
+* New: Browse the cloud animation library as picture cards in your AI app and in Motion AI, and apply an animation in one click.
+* New: The AI highlights the elements it is working on in coral in the preview, and clears the highlight when it is done.
+* New: Send an element you pick, or a question about an effect or scroll trigger, from the editor to the AI chat.
+* New: The MotionKit editor header and dashboard show which AI apps are connected and what each one is doing.
+* New: Text Tracking In animation, free for everyone. Letters start spread out and soft, then settle into place as a heading scrolls into view.
+* Improved: When you apply a cloud animation, choose how it starts from four trigger cards.
+* Improved: Ask your AI app for a preview and it shares the page's preview link.
+* Tweak: Updated plugin description and plan details. The full changelog now lives in changelog.txt.
+* Fixed: Several AI chats can work with the same editor at the same time.
+
 = 2.1.1 =
 * Tweak: The plugin description lists 110+ animation presets and says MotionKit supports WordPress only for now, with other platforms on the roadmap.
 
