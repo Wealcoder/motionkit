@@ -1,5 +1,9 @@
 == Changelog ==
 
+= 2.1.6 =
+* New: Text Tracking In animation, free for everyone. Letters start spread out and soft, then settle into place as a heading scrolls into view.
+* Tweak: Updated plugin description and plan details. The full changelog now lives in changelog.txt.
+
 = 2.1.1 =
 * Tweak: The plugin description lists 110+ animation presets and says MotionKit supports WordPress only for now, with other platforms on the roadmap.
 
