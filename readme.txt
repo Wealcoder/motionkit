@@ -18,7 +18,7 @@ MotionKit works with **every WordPress page builder and theme**, including Eleme
 
 Under the hood MotionKit uses two engines. This plugin bundles a fast, lightweight runtime built on the browser-native **Web Animations API (WAAPI)**, which plays the free animations with nothing else to install. Animations that need **GSAP (GreenSock Animation Platform)** and its plugins (ScrollTrigger, SplitText, Flip, DrawSVG, MorphSVG and more) are played by the free **MotionKit with GSAP** add-on, which you download from motionkit.io. Either way, MotionKit writes the animation code for you.
 
-**Free forever for 1 website, 1 page & 10 active animations.** No credit card, no trial clock. Upgrade only when you need more.
+**The MotionKit editor account (editor.motionkit.io) is free forever for 1 website, 1 page & 10 active animations.** No credit card, no trial clock. These limits belong to the hosted editor account; this plugin has no locked features or limits, and the animations it plays keep playing for visitors.
  
 [Website](https://motionkit.io/) | [Live Demos](https://motionkit.io/presets/) | [Page Builder Support](https://motionkit.io/wordpress-page-builder-for-animation/) | [Documentation](https://motionkit.io/docs/) | [Video Tutorials](https://motionkit.io/video-tutorials/) 
 
