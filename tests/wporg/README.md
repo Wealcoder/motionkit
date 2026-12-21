@@ -47,6 +47,7 @@ A new `phpcs:ignore` needs a reason on the same line. Do not use one to hide a m
 - The Connect card names the service and links the Terms of Use and the Privacy Policy before the click.
 - Every request the plugin makes to MotionKit is listed under "External services" in `readme.txt`. A new endpoint in the code means a new line there.
 - The front-end runtime makes no request, sets no cookie and stores nothing in the browser.
+- The editor may reach the site only from the hosts in `EditorEndpoint::allowed_hosts()`. On a live site that is `editor.motionkit.io` and the host of `MOTIONKIT_EDITOR_ORIGIN`; `localhost`, `127.0.0.1` and `dev.motionkit.io` are added only while `WP_DEBUG` is on. The REST CORS check and the editor bridge read that one list, and the bridge never accepts a missing or `null` origin.
 
 **Guideline 8, no code from elsewhere.** The plugin never installs, updates or activates the MotionKit with GSAP add-on, and loads no script, style or font from another host.
 
@@ -103,9 +104,12 @@ What the groups in `run.mjs` cover:
 | B | A request with a valid token cannot reach anything but page animation data |
 | E | Privacy and consent |
 | F | The Account tab of a connected site (the connection is faked on the site) |
+| G | The hosts the editor may reach the site from, with `WP_DEBUG` off and on (runs before D, and puts `WP_DEBUG` back on) |
 | D | The Animated Pages deletes and the WP_DEBUG log |
 
 After the tests, also run `wp plugin uninstall motionkit --deactivate` once and check that no `motionkit_` option or `motionkit_pg_` row is left.
+
+`browser.mjs` also checks the editor bridge: a fake editor page served at the parent origin frames the site page, as the real editor does. The MotionKit editor gets data and can save; another site, another motionkit.io host and a sandboxed frame inside the editor page get nothing; localhost is refused while `WP_DEBUG` is off. These checks run in a second browser with Chrome's Local Network Access check off, because that check stops a public page from framing 127.0.0.1.
 
 ## What these tests do not cover
 

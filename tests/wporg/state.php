@@ -70,6 +70,10 @@ switch ($cmd) {
     global $wpdb;
     $out = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like('motionkit_') . '%'));
     break;
+
+  case 'editor-hosts':
+    $out = \MotionKit\Common\EditorEndpoint::allowed_hosts();
+    break;
 }
 
 echo 'MKJSON:' . wp_json_encode($out);

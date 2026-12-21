@@ -351,6 +351,27 @@ await test('F', 'the fake connection is removed again', async () => {
 });
 
 // ───────── D: Animated Pages deletes, WP_DEBUG log, uninstall ─────────
+// G: the hosts the editor may reach the site from, which the REST CORS check and the editor bridge share. WordPress core echoes any Origin on REST responses by itself, so the list is read directly rather than through a header.
+function editorHosts(debug) {
+  wp('config', 'set', 'WP_DEBUG', debug ? 'true' : 'false', '--raw');
+  return state('editor-hosts');
+}
+
+await test('G', 'with WP_DEBUG off the editor is reachable only from editor.motionkit.io', async () => {
+  try {
+    const hosts = editorHosts(false);
+    assert(JSON.stringify(hosts) === JSON.stringify(['editor.motionkit.io']), 'hosts: ' + JSON.stringify(hosts));
+  } finally {
+    editorHosts(true);
+  }
+});
+
+await test('G', 'with WP_DEBUG on, localhost and the staging editor are allowed too', async () => {
+  const hosts = editorHosts(true);
+  for (const h of ['editor.motionkit.io', 'dev.motionkit.io', 'localhost', '127.0.0.1']) assert(hosts.includes(h), h + ' is missing: ' + JSON.stringify(hosts));
+  assert(!hosts.includes('motionkit.io'), 'every motionkit.io subdomain is allowed');
+});
+
 await test('D', 'Delete data on one Animated Pages row removes that page\'s animation, draft and settings', async () => {
   assert(toolsHtml, 'the Animated Pages tab was not loaded');
   const nonce = (toolsHtml.match(/id="motionkit-tools-delete-form"[\s\S]*?name="_wpnonce" value="([^"]+)"/) || [])[1];

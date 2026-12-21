@@ -6,6 +6,7 @@ namespace MotionKit\Frontend;
 
 use MotionKit\Auth\JwtTokenManager;
 use MotionKit\Common\AnimationResolver;
+use MotionKit\Common\EditorEndpoint;
 use MotionKit\Common\PluginStatus;
 
 /**
@@ -243,6 +244,8 @@ final class EditorBridge
       'device_config'             => ['desktop', 'tablet', 'mobile'],
       'deviceConfig'              => ['desktop', 'tablet', 'mobile'],
       'isEditor'                  => true,
+      // The bridge answers only these hosts, the same list the REST CORS check uses.
+      'allowed_hosts'             => EditorEndpoint::allowed_hosts(),
     ];
 
     wp_localize_script('motionkit-editor-bridge', 'motionkitData', $runtime_data);

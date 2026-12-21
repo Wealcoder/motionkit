@@ -141,6 +141,75 @@ await check('wp-admin: no JavaScript error on the MotionKit screens', async () =
   expect(jsErrors.length === 0, 'JS errors: ' + jsErrors.slice(0, 3).join(' | '));
 });
 
+// Editor bridge: a fake editor page is served at the parent origin through a route, holding the site page in an iframe the way the real editor loads it.
+// Chrome's Local Network Access check blocks a public page (the fake editor) from framing 127.0.0.1, so the bridge checks run in a browser with that check off; the real editor frames sites through its own proxy.
+const bridgeBrowser = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks'] });
+const bridgeContext = await bridgeBrowser.newContext();
+async function openBridge(parentOrigin, extraHtml = '') {
+  const p = await bridgeContext.newPage();
+  const saves = [];
+  p.on('request', (r) => { if (r.url().includes('/motionkit/v1/save')) saves.push(r.url()); });
+  const src = `${BASE}/animated-test-page/?motionkit=editor&motionkit_token=${encodeURIComponent(state('token'))}`;
+  await p.route(parentOrigin + '/**', (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><iframe id="mk" src="${src}" width="800" height="600"></iframe>${extraHtml}` }));
+  await p.goto(parentOrigin + '/mk-bridge-test');
+  const site = await (await p.waitForSelector('#mk')).contentFrame();
+  await site.waitForFunction(() => !!window.motionkitData, null, { timeout: 10000 });
+  return { p, site, saves };
+}
+// Asks the bridge for its data from the parent page and resolves whether a motionkit-response came back.
+const askForData = (p) => p.evaluate(() => new Promise((resolve) => {
+  addEventListener('message', (e) => { if (e.data?.type === 'motionkit-response') resolve(true); });
+  document.getElementById('mk').contentWindow.postMessage({ type: 'motionkit-request', request: 'get-data' }, '*');
+  setTimeout(() => resolve(false), 3000);
+}));
+const SETTINGS_MSG = { type: 'motionkit-settings', data: { currentPageSettings: { mkOriginTest: 1 } } };
+
+await check('editor bridge: answers the MotionKit editor and saves what it sends', async () => {
+  const { p, site, saves } = await openBridge('https://editor.motionkit.io');
+  const hosts = await site.evaluate(() => window.motionkitData.allowed_hosts);
+  expect(Array.isArray(hosts) && hosts.includes('editor.motionkit.io'), 'allowed_hosts not localized: ' + JSON.stringify(hosts));
+  expect(await askForData(p), 'no motionkit-response for the editor');
+  await p.evaluate((msg) => document.getElementById('mk').contentWindow.postMessage(msg, '*'), SETTINGS_MSG);
+  await p.waitForTimeout(1500);
+  expect(saves.length > 0, 'the editor\'s settings message did not reach /save');
+  await p.close();
+});
+
+await check('editor bridge: ignores another site and other motionkit.io hosts', async () => {
+  for (const origin of ['https://evil.example', 'https://demo.motionkit.io']) {
+    const { p, saves } = await openBridge(origin);
+    expect(!(await askForData(p)), origin + ' got a motionkit-response');
+    await p.evaluate((msg) => document.getElementById('mk').contentWindow.postMessage(msg, '*'), SETTINGS_MSG);
+    await p.waitForTimeout(1500);
+    expect(saves.length === 0, origin + ' made the bridge save');
+    await p.close();
+  }
+});
+
+await check('editor bridge: ignores a sandboxed frame inside the editor page', async () => {
+  // The sandboxed frame posts with origin "null", which the old bridge accepted.
+  const attacker = `<iframe sandbox="allow-scripts" srcdoc="<script>setTimeout(function(){parent.frames[0].postMessage(${JSON.stringify(SETTINGS_MSG).replace(/"/g, '&quot;')}, '*')}, 300)</script>"></iframe>`;
+  const { p, saves } = await openBridge('https://editor.motionkit.io', attacker);
+  await p.waitForTimeout(2000);
+  expect(saves.length === 0, 'a sandboxed frame made the bridge save');
+  await p.close();
+});
+
+await check('editor bridge: localhost is refused while WP_DEBUG is off', async () => {
+  execFileSync('bash', [WP_SH, 'config', 'set', 'WP_DEBUG', 'false', '--raw'], { stdio: 'ignore' });
+  try {
+    const { p } = await openBridge('http://localhost:5173');
+    expect(!(await askForData(p)), 'localhost got a motionkit-response with WP_DEBUG off');
+    await p.close();
+  } finally {
+    execFileSync('bash', [WP_SH, 'config', 'set', 'WP_DEBUG', 'true', '--raw'], { stdio: 'ignore' });
+  }
+  const { p } = await openBridge('http://localhost:5173');
+  expect(await askForData(p), 'localhost got no motionkit-response with WP_DEBUG on');
+  await p.close();
+});
+
+await bridgeBrowser.close();
 await browser.close();
 const failed = results.filter((ok) => !ok).length;
 console.log(`\n${results.length - failed} passed, ${failed} failed, ${results.length} total`);

@@ -9,37 +9,21 @@
  * and dispatches CustomEvents for preset scripts to consume.
  */
 
-/**
- * Allowed editor origins that can communicate with this bridge.
- * In production only editor.motionkit.io is allowed.
- * In development localhost origins are also permitted.
- */
-const ALLOWED_ORIGINS = [
-  "https://editor.motionkit.io",
-  "https://dev.motionkit.io",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://localhost:5174",
-  "http://127.0.0.1:5174",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "*",
-];
+// Hosts come from PHP (EditorEndpoint::allowed_hosts), the same list the REST CORS check uses; localhost and the staging editor are in it only while WP_DEBUG is on.
+const ALLOWED_HOSTS =
+  typeof motionkitData !== "undefined" && Array.isArray(motionkitData.allowed_hosts)
+    ? motionkitData.allowed_hosts
+    : ["editor.motionkit.io"];
 
-/**
- * Validate that a message event comes from an allowed editor origin.
- */
+// An origin passes when its host is an allowed host or a subdomain of one; a missing, "*" or "null" origin (a sandboxed frame) never passes, because the editor always posts from its own https origin.
 function isAllowedOrigin(origin) {
-  if (!origin || origin === "*" || origin === "null") return true;
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (
-    origin.startsWith("http://localhost:") ||
-    origin.startsWith("http://127.0.0.1:") ||
-    origin.endsWith(".motionkit.io")
-  ) {
-    return true;
+  let host;
+  try {
+    host = new URL(origin).hostname.toLowerCase();
+  } catch (e) {
+    return false;
   }
-  return false;
+  return ALLOWED_HOSTS.some((allowed) => host === allowed || host.endsWith("." + allowed));
 }
 
 /**

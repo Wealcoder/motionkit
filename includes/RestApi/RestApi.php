@@ -6,6 +6,7 @@ namespace MotionKit\RestApi;
 
 use MotionKit\Auth\JwtTokenManager;
 use MotionKit\Common\AnimationResolver;
+use MotionKit\Common\EditorEndpoint;
 use MotionKit\Common\PageType;
 use MotionKit\Common\ShareLinks;
 
@@ -498,11 +499,12 @@ final class RestApi
    * Matched on the parsed host, exactly or as a subdomain of an allowed host —
    * never as a substring. A substring test passed motionkit.io.evil.com and
    * evil-motionkit.io, and with Access-Control-Allow-Credentials on that let a
-   * hostile origin read a response meant for the editor. Localhost and
-   * 127.0.0.1 stay open for local development on any port.
+   * hostile origin read a response meant for the editor.
    *
-   * The list is filterable under the same hook name the editor repo documents,
-   * so a self-hosted editor origin can be added without editing the plugin.
+   * The hosts come from EditorEndpoint::allowed_hosts(), which the editor
+   * bridge reads too. Localhost and the staging editor are in it only while
+   * WP_DEBUG is on, and the list is filterable under
+   * `motionkit/editor/allowed_origins` for a self-hosted editor.
    *
    * @param string $origin The request's Origin header.
    * @return bool
@@ -515,22 +517,7 @@ final class RestApi
     }
     $host = strtolower($host);
 
-    $allowed_hosts = apply_filters('motionkit/editor/allowed_origins', [
-      'editor.motionkit.io',
-      'motionkit.io',
-      'localhost',
-      '127.0.0.1',
-    ]);
-
-    foreach ((array) $allowed_hosts as $allowed) {
-      $allowed = strtolower((string) $allowed);
-      if ($allowed === '') {
-        continue;
-      }
-      // An entry that is itself a full origin (https://editor.motionkit.io) is reduced to its host so the filtered list may carry either form.
-      if (strpos($allowed, '://') !== false) {
-        $allowed = (string) wp_parse_url($allowed, PHP_URL_HOST);
-      }
+    foreach (EditorEndpoint::allowed_hosts() as $allowed) {
       if ($host === $allowed || substr($host, -(strlen($allowed) + 1)) === '.' . $allowed) {
         return true;
       }
