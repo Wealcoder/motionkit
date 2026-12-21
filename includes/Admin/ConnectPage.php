@@ -631,8 +631,8 @@ final class ConnectPage
     $still_connected = !empty(self::connection_info()['connected']);
     $just_connected = $still_connected && $notice_nonce_valid && isset($_GET['connected']) && is_string(sanitize_text_field(wp_unslash($_GET['connected'])));
     $just_disconnected = $notice_nonce_valid && isset($_GET['disconnected']) && is_string(sanitize_text_field(wp_unslash($_GET['disconnected'])));
-    $tools_deleted = $notice_nonce_valid && isset($_GET['tools_deleted']) ? (int) $_GET['tools_deleted'] : 0;
-    $tools_all_deleted = $notice_nonce_valid && isset($_GET['tools_all_deleted']) ? (int) $_GET['tools_all_deleted'] : 0;
+    $tools_deleted = $notice_nonce_valid && isset($_GET['tools_deleted']) ? absint(wp_unslash($_GET['tools_deleted'])) : 0;
+    $tools_all_deleted = $notice_nonce_valid && isset($_GET['tools_all_deleted']) ? absint(wp_unslash($_GET['tools_all_deleted'])) : 0;
     $verify = $still_connected && $notice_nonce_valid && isset($_GET['verify']) ? sanitize_text_field(wp_unslash($_GET['verify'])) : '';
     $verify_reason = $notice_nonce_valid && isset($_GET['reason']) ? sanitize_text_field(wp_unslash($_GET['reason'])) : '';
 
@@ -821,9 +821,9 @@ final class ConnectPage
         <a href="<?php echo esc_url($editor_url); ?>"
            class="motionkit-btn motionkit-btn--primary motionkit-btn--split"
            target="_blank" rel="noopener">
-          <span class="motionkit-btn__text" data-text="<?php esc_attr_e('Launch Motionkit', 'motionkit'); ?>">
+          <span class="motionkit-btn__text" data-text="<?php esc_attr_e('Launch MotionKit', 'motionkit'); ?>">
             <?php
-              $text = __('Launch Motionkit', 'motionkit');
+              $text = __('Launch MotionKit', 'motionkit');
               $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY);
               foreach ($chars as $i => $char) {
                 printf(

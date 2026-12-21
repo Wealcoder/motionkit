@@ -55,26 +55,8 @@ final class OfferBanner
    */
   private static function campaigns(): array
   {
-    return [
-      [
-        'id'       => 'bfcm_2026_free',
-        'audience' => 'free',
-        'start'    => '2026-11-14',
-        'end'      => '2026-12-10',
-        'image'    => 'bfcm-2026-free.png',
-        'url'      => 'https://motionkit.io/pricing/?utm_source=plugin_dashboard&utm_medium=free_user_notice&utm_campaign=bfcm_2026&utm_content=get_lifetime_button',
-        'alt'      => __('Black Friday: MotionKit lifetime plans from $53.40. Pay once, no renewals.', 'motionkit'),
-      ],
-      [
-        'id'       => 'bfcm_2026_pro',
-        'audience' => 'pro',
-        'start'    => '2026-11-14',
-        'end'      => '2026-12-10',
-        'image'    => 'bfcm-2026-pro.png',
-        'url'      => 'https://animation-addons.com/agency-bundle/?utm_source=Motionkit_plugin_dashboard&utm_medium=pro_user_notice&utm_campaign=bfcm_2026&utm_content=get_bundle_button',
-        'alt'      => __('Agency Bundle lifetime at 70 percent off: Animation Addons Pro, MotionKit, BricksFly, Arolax and Axtra themes.', 'motionkit'),
-      ],
-    ];
+    // Black Friday 2026 ended on 2026-12-10 and was removed in 2.1.7; add the next campaign here.
+    return [];
   }
 
   /**

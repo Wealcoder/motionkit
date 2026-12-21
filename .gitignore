@@ -19,3 +19,6 @@ Thumbs.db
 
 # Release zips from `npm run release`.
 dist/
+
+# Screenshots written by tests/wporg/browser.mjs
+tests/wporg/shots/

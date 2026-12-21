@@ -8,6 +8,7 @@
 * Tweak: The plugin description says which animations the bundled runtime plays and which need the MotionKit with GSAP add-on, and lists every request the plugin makes to MotionKit.
 * Tweak: Activating the MotionKit with GSAP add-on from the MotionKit page uses WordPress's own activation link.
 * Removed: The plan details panel on the Account tab.
+* Removed: The Black Friday 2026 notice, which ended on December 10.
 
 = 2.1.6 =
 * New: Connect your AI app to MotionKit over MCP and build animations from its chat, on every plan. Plan limits apply when you publish.
