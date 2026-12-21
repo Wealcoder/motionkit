@@ -864,6 +864,30 @@ dashboard shell; the connector owns all logic:
 
 ---
 
+## Closure of 2026-12-17 and the release check (2026-12-21)
+
+WordPress.org closed the plugin on 17 December 2026. The review found two things in 2.1.6:
+
+- **Trialware (Guideline 5).** Since 2.1.0, `Plugin::enqueue_waapi_runtime()` loaded the runtime only while the site was connected to a MotionKit account, so saved animations stopped on a disconnected site.
+- **Security.** The old body shape of `/save` passed the `option` name from the request to `PageType::write()` and `PageType::delete()`. A request with a valid token could overwrite or delete any `motionkit_` option, the token signing secret included.
+
+WordPress.org gave 60 days to fix it. It also said that if a later review finds more problems of the same kind, it will not review the plugin again.
+
+What 2.1.7 changes:
+
+- The runtime loads with no account check.
+- `/save` accepts only a `motionkit_pg_animation_<type>` key, checks it before it writes anything, and `PageType` refuses any key outside `motionkit_pg_`.
+- The Animations and Animated Pages tabs work without a connection. The Animated Pages tab has its own handler in this plugin (`AnimatedPagesHandler`); it used to work only with the add-on.
+- The plan details panel is gone from the Account tab. The add-on can draw its own on the `motionkit_account_tab_after_connection` action.
+- The plugin no longer activates the add-on itself. The button is WordPress's own activation link.
+- The Connect card names the service and links its Terms of Use and Privacy Policy. Suggested privacy policy text is registered.
+- The readme says what the bundled runtime plays, what needs the add-on, and lists every request to MotionKit.
+- Plugin Check went from 1 error and 26 warnings to 0 and 0.
+
+**From now on every release gets the check in `tests/wporg/README.md` before it ships** (owner's rule, 2026-12-21).
+
+---
+
 ## Pre-submission checklist (refreshed 2026-08-25)
 
 - [x] Sync version number across readme.txt / plugin header /

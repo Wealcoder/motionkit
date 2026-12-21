@@ -2,9 +2,9 @@
 Contributors: wealcoder
 Tags: animation, gsap, scroll animation, elementor animation, scrolltrigger
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.6
+Stable tag: 2.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Free visual GSAP animation builder for WordPress. Add scroll animations, text re
 
 MotionKit works with **every WordPress page builder and theme**: Elementor, Divi, Gutenberg (block editor), Avada, Bricks Builder, WPBakery, SeedProd, Breakdance, Oxygen, Beaver Builder, Astra, Kadence, GeneratePress, Hello Elementor and any classic or block theme. Build the site your way, then animate it with MotionKit.
 
-Under the hood MotionKit is powered by **GSAP (GreenSock Animation Platform)** and the browser-native **Web Animations API (WAAPI)**. You get the full power of GSAP and its plugins (ScrollTrigger, SplitText, Flip, DrawSVG, MorphSVG and more) with a fast, lightweight runtime that uses the browser's own animation engine. MotionKit writes the GSAP code for you.
+Under the hood MotionKit uses two engines. This plugin bundles a fast, lightweight runtime built on the browser-native **Web Animations API (WAAPI)**, which plays the free animations with nothing else to install. Animations that need **GSAP (GreenSock Animation Platform)** and its plugins (ScrollTrigger, SplitText, Flip, DrawSVG, MorphSVG and more) are played by the free **MotionKit with GSAP** add-on, which you download from motionkit.io. Either way, MotionKit writes the animation code for you.
 
 **Free forever for 1 website, 1 page & 10 active animations.** No credit card, no trial clock. Upgrade only when you need more.
  
@@ -31,21 +31,21 @@ https://youtu.be/IS3746Wjojc
 3. **Connect your website** with one click.
 4. **Animate without coding.** Open the visual editor, click an element, pick one of 110+ presets or build a custom GSAP timeline, preview on every device and publish.
  
-Your animations are stored on your own WordPress site and rendered by a bundled runtime built on **GSAP (GreenSock Animation Platform)** and the browser-native **Web Animations API (WAAPI)**. You get the full power of GSAP and its plugins with the speed of the browser's own animation engine, and MotionKit writes the code for you.
+Your animations are stored on your own WordPress site. The bundled runtime plays them with the browser-native **Web Animations API (WAAPI)**. GSAP animations (Most Popular presets, custom timelines, the cloud library, page transitions and smooth scroll) play once the free **MotionKit with GSAP** add-on is active. The animations this plugin plays keep playing whether or not the site is connected to a MotionKit account.
  
 = Why designers and agencies choose MotionKit =
  
 * **Visual GSAP animation builder** – point, click and animate on a live preview of your real page. No code snippets, no enqueuing scripts.
 * **110+ ready-made animation presets** – text, image, scroll, horizontal scroll, smooth scrolling, flip, split text, parallax, SVG, physics and more. Select an element, apply a preset, done. See the full [preset library](https://motionkit.io/presets/) below.
 * **One plugin for every builder** – animate Elementor, Divi, Gutenberg, Avada, Bricks, WPBakery, SeedProd, Breakdance, Oxygen, Beaver Builder and any theme with the same tool and the same saved animations.
-* **Full GSAP plugin support** – ScrollTrigger, ScrollSmoother, ScrollToPlugin, Observer, SplitText, ScrambleText, DrawSVG, MorphSVG, MotionPathPlugin, MotionPathHelper, Flip, Draggable, InertiaPlugin, CustomEase, EasePack, GSDevTools and Physics2D.
+* **Full GSAP plugin support** – with the free MotionKit with GSAP add-on: ScrollTrigger, ScrollSmoother, ScrollToPlugin, Observer, SplitText, ScrambleText, DrawSVG, MorphSVG, MotionPathPlugin, MotionPathHelper, Flip, Draggable, InertiaPlugin, CustomEase, EasePack, GSDevTools and Physics2D.
 * **Visual timeline editor** – sequence multiple elements, overlap tweens, stagger cards and grids, fine-tune easing.
 * **Complete ScrollTrigger controls** – start and end position, scrub, pin, pin spacing, play once, toggle actions and debug markers.
 * **Responsive animations** – separate settings for desktop, laptop, tablet landscape, tablet and mobile. Disable any effect on any device.
 * **Save, export and reuse** – save animations to your library or export them as JSON and import them into any other website on any other page builder. Build once, reuse on every client site.
 * **AI animation builder** – describe the motion you want and MotionKit's built-in AI adds it to the page or element.
 * **MCP server for AI assistants** – connect Claude, ChatGPT or any MCP-compatible AI, say "add professional animations to my whole website", and MotionKit does it automatically.
-* **Fast and lightweight** – GSAP + WAAPI runtime loaded only on pages that use animations, compiled timelines cached, all assets bundled locally. Nothing loads from third-party CDNs on your front end.
+* **Fast and lightweight** – the runtime loads only on pages that use animations, compiled timelines are cached and all assets are bundled locally. Nothing loads from third-party CDNs on your front end.
 * **Accessible by default** – respects the visitor's reduced-motion preference.
 * **Beyond WordPress** – MotionKit currently supports WordPress only, with Shopify, Webflow, Framer, Wix and Squarespace on the roadmap.
  
@@ -128,7 +128,7 @@ Animate your WordPress website by describing what you want. MotionKit includes a
 2. Enter the MotionKit MCP URL **`https://editor.motionkit.io/mcp`** and sign in with your MotionKit account.
 3. Open your page in the MotionKit editor, then ask your assistant to animate it.
  
-Building animations from an AI assistant is part of the all plans. On the free plan the assistant can list your sites and open the editor for you.
+Building animations from an AI assistant is part of all plans. On the free plan the assistant can list your sites and open the editor for you.
  
 = Built for agencies and freelancers =
  
@@ -138,7 +138,9 @@ Create an animation once, save it to your cloud library or export it as JSON, an
  
 **Free:** visual editor, presets, ScrollTrigger controls, responsive settings, 1 website, 1 page, 10 active animations. **Paid plans:** more sites, pages and animations (unlimited pages and animations on Agency), every preset and GSAP plugin, page transitions, building animations from an AI chat, and agency tools. [Compare plans](https://motionkit.io/pricing/)
  
-MotionKit uses a hosted visual editor at editor.motionkit.io; a free account is required. Published animations live on your WordPress site and keep running even if you disconnect.
+These limits belong to your MotionKit editor account, which is a hosted service. The plugin itself has no locked features and no trial period: the animations it plays keep playing for visitors, and you can list and delete the saved animation data in wp-admin, with or without a connected account.
+ 
+MotionKit uses a hosted visual editor at editor.motionkit.io; a free account is required to use the editor. Published animations live on your WordPress site, and the ones this plugin plays keep running even if you disconnect.
  
 == Installation ==
  
@@ -217,7 +219,7 @@ Add MotionKit as a remote MCP server in your AI assistant using **`https://edito
  
 = Will MotionKit slow down my website? =
  
-No. The runtime is lightweight, built on GSAP and the native Web Animations API, loads only on pages that contain animations and caches compiled timelines. All scripts and styles are bundled locally.
+No. The bundled runtime is lightweight, built on the native Web Animations API, loads only on pages that contain animations and caches compiled timelines. All scripts and styles are bundled locally.
  
 = Are animations responsive? =
  
@@ -233,20 +235,20 @@ Not yet. MotionKit currently supports WordPress only. Shopify, Webflow, Framer, 
  
 = Do I need a MotionKit account? =
  
-Yes, a free account is required to use the hosted visual editor. Published animations are stored on your WordPress site and keep running even if you disconnect.
+Yes, a free account is required to use the hosted visual editor. Published animations are stored on your WordPress site. This plugin needs no account and no connection to keep playing them, or to list and delete them in wp-admin.
  
 = What happens to my animations if I deactivate or disconnect? =
  
-Your animation data stays on your site. Disconnecting only revokes the editor connection; nothing is deleted unless you remove it from the Tools tab.
+Your animation data stays on your site. Disconnecting only revokes the editor connection, and the animations this plugin plays keep running. GSAP animations played by the separate MotionKit with GSAP add-on pause until you connect again. Nothing is deleted unless you remove it from the Animations or Animated Pages tab.
  
 == External services ==
  
 MotionKit bundles all of its JavaScript, CSS, runtime and icons locally. The plugin communicates with the MotionKit service only in the following cases:
  
-1. **Account connection (admin only).** When you click Connect, the plugin exchanges a token with `https://editor.motionkit.io/connect/token`, validates it via `/connect/validate` and revokes it via `/connect/revoke` when you disconnect. The site URL and the signed token are sent; the token is stored encrypted on your site.
-2. **Launching the editor (admin only).** Clicking Launch Editor opens `https://editor.motionkit.io/` in your browser with your site URL and a short-lived signed token so the editor can load a live preview of your page.
+1. **Account connection (admin only).** Nothing is sent before you connect. When you click **Agree and connect**, your browser opens `https://editor.motionkit.io/connect/authorize` with your site URL, so you can approve the connection in your MotionKit account. The plugin then exchanges the one-time code it gets back for a token at `/connect/token` (the code and the site URL are sent). While the site is connected, opening the Connect screen checks the connection at `/connect/validate` (the site URL and a SHA-256 hash of the token are sent), and the plugin fetches the key that signs editor sessions from `/connect/token-secret` (the token is sent as a bearer header) and stores it. Disconnecting calls `/connect/revoke` (the token and the site URL are sent). The token is stored encrypted on your site.
+2. **Launching the editor (admin only).** Clicking Launch Editor opens `https://editor.motionkit.io/` in your browser with your site URL and a short-lived signed token so the editor can load a live preview of your page. While you work, the editor requests your site's pages to show that preview and saves your animations back to your site through the plugin's REST API (`/wp-json/motionkit/v1/`), authorised by that token.
 3. **AI assistants (optional).** If you connect an AI assistant, it talks to the MotionKit MCP endpoint at **`https://editor.motionkit.io/mcp`**.
-4. **Upgrade link (optional).** The dashboard links to `https://motionkit.io`; no site data is sent.
+4. **Links to motionkit.io (optional).** The MotionKit screen links to `https://motionkit.io`, including the plans page and the download page of the optional MotionKit with GSAP add-on. They are ordinary links; no site data is sent.
  
 No visitor data is sent to MotionKit and the plugin performs no tracking on your front end.
  
@@ -274,9 +276,18 @@ The build runs `@wordpress/scripts` (webpack) with `webpack.config.js` and write
 1. The MotionKit visual editor animating a live preview of a WordPress page.
 2. Connecting your site to MotionKit from the WordPress dashboard.
 3. The preset library with 110+ text, image, scroll, flip, SVG and physics animations.
-4. The Tools tab for managing saved animation data.
+4. The Animated Pages tab for managing saved animation data.
  
 == Changelog ==
+
+= 2.1.7 =
+* Fixed: The animations this plugin plays run for visitors whether or not the site is connected to a MotionKit account. The connection is only needed to open the editor.
+* Security: Requests that save or delete animation data can only reach MotionKit's own page animation data. Updating is recommended.
+* Improved: The Animations and Animated Pages tabs work without a connected account, so you can always list and delete the animation data stored on your site.
+* Improved: The Connect screen names the MotionKit service the site connects to and links to its Terms of Use and Privacy Policy. Suggested text for your privacy policy is added to the WordPress privacy guide.
+* Tweak: The plugin description says which animations the bundled runtime plays and which need the MotionKit with GSAP add-on, and lists every request the plugin makes to MotionKit.
+* Tweak: Activating the MotionKit with GSAP add-on from the MotionKit page uses WordPress's own activation link.
+* Removed: The plan details panel on the Account tab.
 
 = 2.1.6 =
 * New: Connect your AI app to MotionKit over MCP and build animations from its chat, on every plan. Plan limits apply when you publish.
@@ -306,5 +317,5 @@ The build runs `@wordpress/scripts` (webpack) with `webpack.config.js` and write
 
 == Upgrade Notice ==
 
-= 2.1.1 =
-Updated plugin description. Updating from 2.0.x? Animations now play only while your site is connected to MotionKit, and publishing or drafting an animation happens in the MotionKit editor.
+= 2.1.7 =
+Security fix, updating is recommended. The animations this plugin plays now run whether or not the site is connected to MotionKit.

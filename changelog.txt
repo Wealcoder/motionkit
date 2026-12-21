@@ -1,5 +1,14 @@
 == Changelog ==
 
+= 2.1.7 =
+* Fixed: The animations this plugin plays run for visitors whether or not the site is connected to a MotionKit account. The connection is only needed to open the editor.
+* Security: Requests that save or delete animation data can only reach MotionKit's own page animation data. Updating is recommended.
+* Improved: The Animations and Animated Pages tabs work without a connected account, so you can always list and delete the animation data stored on your site.
+* Improved: The Connect screen names the MotionKit service the site connects to and links to its Terms of Use and Privacy Policy. Suggested text for your privacy policy is added to the WordPress privacy guide.
+* Tweak: The plugin description says which animations the bundled runtime plays and which need the MotionKit with GSAP add-on, and lists every request the plugin makes to MotionKit.
+* Tweak: Activating the MotionKit with GSAP add-on from the MotionKit page uses WordPress's own activation link.
+* Removed: The plan details panel on the Account tab.
+
 = 2.1.6 =
 * New: Connect your AI app to MotionKit over MCP and build animations from its chat, on every plan. Plan limits apply when you publish.
 * New: Open the full MotionKit editor inside your AI app's chat, and choose the site by workspace and folder.
