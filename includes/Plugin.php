@@ -215,7 +215,9 @@ final class Plugin
             $connect_page = new ConnectPage();
             $connect_page->init();
 
-            (new \MotionKit\Admin\AnimationsDataHandler())->init();
+            $animations_data = new \MotionKit\Admin\AnimationsDataHandler();
+            $animations_data->init();
+            (new \MotionKit\Admin\AnimatedPagesHandler($animations_data))->init();
         }
     }
 
@@ -400,11 +402,7 @@ final class Plugin
             return;
         }
 
-        // Published animations play only while the site is connected to a MotionKit account; disconnecting pauses them without touching the saved records, and reconnecting brings them back. A stored-token check, never a remote one, so no page load waits on the editor.
-        if (!\MotionKit\Auth\OAuthHandler::is_connected()) {
-            return;
-        }
-
+        // No account or connection check here, on purpose: the saved animations and the runtime that plays them are both on this site, so they play whether or not the site is connected to MotionKit. The connection is only needed to open the hosted editor.
         $file_path = $this->plugin_dir . 'assets/build/motionkit-waapi.js';
         if (!file_exists($file_path)) {
             return;
@@ -482,10 +480,18 @@ final class Plugin
      */
     private function is_share_preview(): bool
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        return isset($_GET[ShareLinks::QUERY_PARAM])
-            && is_string($_GET[ShareLinks::QUERY_PARAM])
-            && $_GET[ShareLinks::QUERY_PARAM] !== '';
+        return $this->share_token() !== '';
+    }
+
+    /**
+     * The share token on this request, or '' when there is none.
+     *
+     * @return string
+     */
+    private function share_token(): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A share link is opened by visitors with no session to carry a nonce; the token is checked against the page's stored links in ShareLinks::resolve().
+        return isset($_GET[ShareLinks::QUERY_PARAM]) ? sanitize_text_field(wp_unslash($_GET[ShareLinks::QUERY_PARAM])) : '';
     }
 
     /**
@@ -504,6 +510,7 @@ final class Plugin
 
         // The constant is what LiteSpeed, WP Rocket, W3TC and friends look for; it has to be set before they decide to buffer the response.
         if (!defined('DONOTCACHEPAGE')) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- DONOTCACHEPAGE is the cache plugins' own switch, read by that exact name.
             define('DONOTCACHEPAGE', true);
         }
 
@@ -542,10 +549,7 @@ final class Plugin
             return $this->share_context_cache = null;
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $token = sanitize_text_field(wp_unslash($_GET[ShareLinks::QUERY_PARAM]));
-
-        return $this->share_context_cache = ShareLinks::resolve($page_type_config, $token);
+        return $this->share_context_cache = ShareLinks::resolve($page_type_config, $this->share_token());
     }
 
     /**

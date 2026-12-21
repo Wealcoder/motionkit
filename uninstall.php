@@ -50,6 +50,9 @@ foreach ($motionkit_always as $motionkit_option) {
 // The Connect tab's one-minute back-off after the editor gave no answer to "is this connection still alive".
 delete_transient('motionkit_connection_check');
 
+// The short lock that spaces out requests for the editor's signing key.
+delete_transient('motionkit_jwt_secret_sync_lock');
+
 // The add-on update notice's cached latest version; stays here after that notice is removed, for a site that deletes the plugin later.
 delete_transient('motionkit_connector_latest_version');
 
@@ -92,16 +95,19 @@ if (!$motionkit_sibling_present) {
   }
 
   // Per-page animation/settings/draft/share meta + option rows, removed as one group so a delete never leaves half a page's data behind.
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall removes every row under the prefix in one statement; there is nothing to cache.
   $wpdb->query(
     "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE 'motionkit\\_pg\\_%'"
   );
 
   if (!empty($wpdb->termmeta)) {
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall removes every row under the prefix in one statement; there is nothing to cache.
     $wpdb->query(
       "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE 'motionkit\\_pg\\_%'"
     );
   }
 
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall removes every row under the prefix in one statement; there is nothing to cache.
   $wpdb->query(
     "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'motionkit\\_pg\\_%'"
   );

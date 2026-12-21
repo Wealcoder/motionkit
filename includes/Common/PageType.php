@@ -25,6 +25,20 @@ if (!defined('ABSPATH')) {
 
 final class PageType
 {
+    // Every slot this class reads or writes sits under this prefix: a page's published, draft, settings and share keys. Checked here, at the sink, so no caller can reach another option or meta key whatever descriptor it was handed.
+    private const KEY_PREFIX = 'motionkit_pg_';
+
+    /**
+     * Whether a key is one of a page's own storage slots.
+     *
+     * @param string $key Option name or meta key.
+     * @return bool
+     */
+    private static function is_page_key(string $key): bool
+    {
+        return strpos($key, self::KEY_PREFIX) === 0;
+    }
+
     /**
      * Resolve the current request to its storage slot.
      *
@@ -112,7 +126,7 @@ final class PageType
         $key = (string) ($config['option'] ?? '');
         $id = (int) ($config['id'] ?? 0);
 
-        if ($key === '') {
+        if (!self::is_page_key($key)) {
             return [];
         }
 
@@ -152,7 +166,7 @@ final class PageType
         $key = (string) ($config['option'] ?? '');
         $id = (int) ($config['id'] ?? 0);
 
-        if ($key === '') {
+        if (!self::is_page_key($key)) {
             return;
         }
 
@@ -185,7 +199,7 @@ final class PageType
         $key = (string) ($config['option'] ?? '');
         $id = (int) ($config['id'] ?? 0);
 
-        if ($key === '') {
+        if (!self::is_page_key($key)) {
             return;
         }
 

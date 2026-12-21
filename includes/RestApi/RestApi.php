@@ -28,6 +28,9 @@ final class RestApi
 {
   private const NAMESPACE = 'motionkit/v1';
 
+  // The only kind of storage key a request may name: a page's published-animation slot.
+  private const PAGE_KEY_PREFIX = 'motionkit_pg_animation_';
+
   public function init(): void
   {
     add_action('rest_api_init', [$this, 'register_routes']);
@@ -62,20 +65,26 @@ final class RestApi
   {
     $prefix = '/' . self::NAMESPACE . '/';
 
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    $route = isset($_GET['rest_route']) ? (string) wp_unslash($_GET['rest_route']) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only matched against this plugin's namespace; the route's handler verifies the token.
+    $route = isset($_GET['rest_route']) ? sanitize_text_field(wp_unslash($_GET['rest_route'])) : '';
     if ($route !== '') {
       return strpos($route, $prefix) === 0;
     }
 
-    $path = (string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+    $path = (string) wp_parse_url($request_uri, PHP_URL_PATH);
     return strpos($path, '/' . rest_get_url_prefix() . $prefix) !== false;
   }
 
   // A bearer header, a ?token= query (the pages search) or a JSON body with a token key (the save, which travels as text/plain to stay a CORS simple request). Presence only: verifying it is the handler's job.
   private static function request_carries_token(): bool
   {
-    $auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    $auth = '';
+    if (isset($_SERVER['HTTP_AUTHORIZATION'])) {
+      $auth = sanitize_text_field(wp_unslash($_SERVER['HTTP_AUTHORIZATION']));
+    } elseif (isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+      $auth = sanitize_text_field(wp_unslash($_SERVER['REDIRECT_HTTP_AUTHORIZATION']));
+    }
     if (stripos($auth, 'Bearer ') === 0) {
       return true;
     }
@@ -85,7 +94,8 @@ final class RestApi
       return true;
     }
 
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
+    if ($method !== 'POST') {
       return false;
     }
 
@@ -227,8 +237,8 @@ final class RestApi
     $target_id = isset($configs['id']) ? (int) $configs['id'] : 0;
     $option_key = isset($configs['option']) ? sanitize_key($configs['option']) : 'motionkit_pg_animation_page';
 
-    // Backstop for the actions that do not go through is_valid_page_type_config(); `motionkit_pg_` rather than `motionkit_`, which was broad enough to reach this plugin's own settings keys.
-    if (strpos($option_key, 'motionkit_pg_') !== 0) {
+    // Backstop for the actions that do not go through is_valid_page_type_config(): the target is always a page's published-animation key, never any other option this plugin owns.
+    if (strpos($option_key, self::PAGE_KEY_PREFIX) !== 0) {
       $option_key = 'motionkit_pg_animation_page';
     }
 
@@ -236,7 +246,7 @@ final class RestApi
     $saved = false;
 
     switch ($action) {
-      // The two page-scoped writes are the only ones that take a caller-supplied target, so they are the only ones that need the config validated; the rest write fixed option names.
+      // Every action that writes to a caller-supplied target validates it first; the rest write fixed option names.
       case 'save_current_page_animation':
         if (!$this->is_valid_page_type_config($configs)) {
           return new \WP_REST_Response(['success' => false, 'error' => 'invalid_page_type_config'], 400);
@@ -293,6 +303,9 @@ final class RestApi
         break;
 
       case 'delete_current_page_settings':
+        if (!$this->is_valid_page_type_config($configs)) {
+          return new \WP_REST_Response(['success' => false, 'error' => 'invalid_page_type_config'], 400);
+        }
         $this->persist_record($store_type, $settings_key, $target_id, []);
         $saved = true;
         break;
@@ -369,8 +382,13 @@ final class RestApi
     $target_id = isset($configs['id']) ? (int) $configs['id'] : 0;
     $option_key = isset($configs['option']) ? sanitize_key($configs['option']) : 'motionkit_pg_animation_page';
 
-    if (strpos($option_key, 'motionkit_') !== 0) {
+    if (strpos($option_key, self::PAGE_KEY_PREFIX) !== 0) {
       $option_key = 'motionkit_pg_animation_page';
+    }
+
+    // The page buckets take a caller-supplied target, so it is checked before anything is written: a body that also carries a global bucket is refused whole rather than half saved.
+    if (($page_animation !== null || $page_settings !== null) && !$this->is_valid_page_type_config($configs)) {
+      return new \WP_REST_Response(['success' => false, 'error' => 'invalid_page_type_config'], 400);
     }
 
     $saved = false;
@@ -524,12 +542,12 @@ final class RestApi
   /**
    * Whether a pageTypeConfigs bag may be written to.
    *
-   * Mirrors MotionKitConnector\Support\EditorSessionTrait::is_valid_page_type_config()
-   * so a save behaves the same whichever plugin answers /save. The connector's
-   * copy carries a note that a weaker duplicate once shadowed it and let a
-   * token holder write arbitrary wp_options keys; this plugin had the same
-   * weakness independently — a `motionkit_` prefix test (not `motionkit_pg_`)
-   * and no existence check on the post/term id.
+   * The request names one thing only: a page's published-animation key
+   * (`motionkit_pg_animation_<type>`), which is what PageType::current() hands
+   * the editor bridge. The draft, settings and share keys are derived from it
+   * here and never taken from the request, so a token holder cannot point a
+   * save at another slot of the page, at another option this plugin owns (the
+   * signing secret, the access token) or at a post or term that does not exist.
    *
    * @param array $config The pageTypeConfigs bag from the request payload.
    * @return bool
@@ -543,7 +561,7 @@ final class RestApi
       return false;
     }
 
-    if (!is_string($option) || strpos($option, 'motionkit_pg_') !== 0) {
+    if (!is_string($option) || strpos($option, self::PAGE_KEY_PREFIX) !== 0) {
       return false;
     }
 

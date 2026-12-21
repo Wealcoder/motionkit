@@ -80,12 +80,14 @@ final class EditorBridge
     // Page caches, W3 Total Cache, WP Rocket (all file optimisation, delay JS included), LiteSpeed Cache.
     foreach (['DONOTCACHEPAGE', 'DONOTMINIFY', 'DONOTROCKETOPTIMIZE', 'LITESPEED_DISABLE_ALL'] as $constant) {
       if (!defined($constant)) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- These are the cache and optimizer plugins' own switches, read by those exact names.
         define($constant, true);
       }
     }
 
     // LiteSpeed's own API for the same switch, fired once its listener exists; Autoptimize and Perfmatters only offer filters.
     add_action('wp', static function (): void {
+      // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook, fired to switch it off for this request.
       do_action('litespeed_disable_all', 'MotionKit editor preview');
     });
     add_filter('autoptimize_filter_noptimize', '__return_true');

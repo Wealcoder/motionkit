@@ -30,6 +30,11 @@ final class AnimationsDataHandler
   private const ANIMATION_OPTION_PREFIX = 'motionkit_pg_animation_';
   // The page's other half: never-published animations, and the working copy of every published one under its own id.
   private const DRAFT_OPTION_PREFIX = 'motionkit_pg_draft_';
+  // The rest of what one page stores: its settings and the copies its share link shows.
+  private const SETTINGS_OPTION_PREFIX = 'motionkit_pg_settings_';
+  private const SHARE_OPTION_PREFIX = 'motionkit_pg_share_';
+  // Every page slot above sits under this one prefix.
+  private const PAGE_KEY_PREFIX = 'motionkit_pg_';
 
   public function init(): void
   {
@@ -292,6 +297,202 @@ final class AnimationsDataHandler
   }
 
   /**
+   * One row per page, term or page slot that carries animation data, for the Animated Pages tab.
+   *
+   * A page's published and draft buckets are the same row. It is named by the
+   * published key whichever of the two exists, because that key is what a
+   * delete is given back.
+   *
+   * @param string $search Narrows the rows to those whose title or key contains it.
+   * @return array<int, array{store_type: string, option: string, id: int, title: string, type_label: string, modified: string, permalink: string}>
+   */
+  public function page_records(string $search = ''): array
+  {
+    $records = [];
+
+    foreach ($this->buckets() as $bucket) {
+      $key = (string) $bucket['key'];
+      // The site-wide buckets belong to no page.
+      if (strpos($key, self::ANIMATION_OPTION_PREFIX) !== 0 && strpos($key, self::DRAFT_OPTION_PREFIX) !== 0) {
+        continue;
+      }
+
+      $option = self::ANIMATION_OPTION_PREFIX . $this->option_slot($key);
+      $row_key = $bucket['store_type'] . ':' . $bucket['id'] . ':' . $option;
+      if (isset($records[$row_key])) {
+        continue;
+      }
+
+      $type_label = 'option';
+      $modified = '';
+      if ($bucket['store_type'] === 'post_meta') {
+        $post = get_post($bucket['id']);
+        $type_label = (string) $bucket['post_type'];
+        $modified = $post ? (string) $post->post_modified_gmt : '';
+      } elseif ($bucket['store_type'] === 'term_meta') {
+        $type_label = 'term:' . $bucket['post_type'];
+      }
+
+      $records[$row_key] = [
+        'store_type' => (string) $bucket['store_type'],
+        'option'     => $option,
+        'id'         => (int) $bucket['id'],
+        'title'      => (string) $bucket['location'],
+        'type_label' => $type_label,
+        'modified'   => $modified,
+        'permalink'  => (string) $bucket['permalink'],
+      ];
+    }
+
+    $records = array_values($records);
+
+    if ($search !== '') {
+      $records = array_values(array_filter($records, static function (array $record) use ($search): bool {
+        return stripos($record['title'], $search) !== false || stripos($record['option'], $search) !== false;
+      }));
+    }
+
+    // Most recently edited first; rows with no date (terms, page slots) keep their order after them.
+    usort($records, static function (array $a, array $b): int {
+      return strcmp($b['modified'], $a['modified']);
+    });
+
+    return $records;
+  }
+
+  /**
+   * Remove everything one page stores: its published animations, its drafts, its settings and its share copies.
+   *
+   * The request names the page by its published key only, and the other three
+   * keys are derived here. Anything that is not such a key is refused, so this
+   * can never be pointed at another option or meta key.
+   *
+   * @param string $store_type post_meta, term_meta or option.
+   * @param string $option     The page's published key, motionkit_pg_animation_<slot>.
+   * @param int    $id         Post or term id; 0 for an option-stored page.
+   * @return bool Whether anything was removed.
+   */
+  public function delete_page_data(string $store_type, string $option, int $id): bool
+  {
+    if (!current_user_can('manage_options')) {
+      return false;
+    }
+    if (!in_array($store_type, ['post_meta', 'term_meta', 'option'], true) || strpos($option, self::ANIMATION_OPTION_PREFIX) !== 0) {
+      return false;
+    }
+    if ($store_type !== 'option' && $id <= 0) {
+      return false;
+    }
+
+    $slot = substr($option, strlen(self::ANIMATION_OPTION_PREFIX));
+    $removed = false;
+
+    foreach ([self::ANIMATION_OPTION_PREFIX, self::DRAFT_OPTION_PREFIX, self::SETTINGS_OPTION_PREFIX, self::SHARE_OPTION_PREFIX] as $prefix) {
+      $removed = $this->delete_page_row($store_type, $id, $prefix . $slot) || $removed;
+    }
+
+    return $removed;
+  }
+
+  /**
+   * One step of "Delete All Animation Data": up to $limit page rows, and on the first step the site-wide options too.
+   *
+   * Always taken from the front of a fresh scan. The rows shrink as they are
+   * deleted, so an offset that moved forward would skip as many as it removed.
+   *
+   * @param bool $first Whether this is the first step of the run.
+   * @param int  $limit How many rows to remove in this step.
+   * @return array{total: int, deleted: int, remaining: int, done: bool}
+   */
+  public function delete_all_step(bool $first, int $limit = 50): array
+  {
+    if (!current_user_can('manage_options')) {
+      return ['total' => 0, 'deleted' => 0, 'remaining' => 0, 'done' => true];
+    }
+
+    if ($first) {
+      delete_option(AnimationResolver::GLOBAL_PUBLISHED_OPTION);
+      delete_option(AnimationResolver::GLOBAL_DRAFT_OPTION);
+      delete_option('motionkit_global_settings');
+      AnimationResolver::forget_globals();
+    }
+
+    $rows = $this->page_rows();
+    $total = count($rows);
+    $deleted = 0;
+
+    foreach (array_slice($rows, 0, max(1, $limit)) as $row) {
+      if ($this->delete_page_row($row['store_type'], $row['id'], $row['key'])) {
+        ++$deleted;
+      }
+    }
+
+    $remaining = count($this->page_rows());
+
+    // Done when nothing is left, or when a whole step removed nothing: rows that cannot be deleted must not keep the browser asking forever.
+    return [
+      'total'     => $total,
+      'deleted'   => $deleted,
+      'remaining' => $remaining,
+      'done'      => $remaining === 0 || $deleted === 0,
+    ];
+  }
+
+  /**
+   * Delete one page row through the API of the store it lives in.
+   *
+   * @return bool Whether a row was removed.
+   */
+  private function delete_page_row(string $store_type, int $id, string $key): bool
+  {
+    // Checked again at the point of deletion, whatever the caller already checked.
+    if (strpos($key, self::PAGE_KEY_PREFIX) !== 0) {
+      return false;
+    }
+
+    if ($store_type === 'post_meta') {
+      return $id > 0 && delete_post_meta($id, $key);
+    }
+    if ($store_type === 'term_meta') {
+      return $id > 0 && delete_term_meta($id, $key);
+    }
+
+    return delete_option($key);
+  }
+
+  /**
+   * Every row of page data on the site, in all three stores: animations, drafts, settings and share copies.
+   *
+   * @return array<int, array{store_type: string, id: int, key: string}>
+   */
+  private function page_rows(): array
+  {
+    global $wpdb;
+    $like = $wpdb->esc_like(self::PAGE_KEY_PREFIX) . '%';
+    $rows = [];
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists meta by a key prefix across every post; run once per admin action and read fresh on purpose.
+    $post_rows = $wpdb->get_results($wpdb->prepare("SELECT DISTINCT post_id AS id, meta_key AS `key` FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $like));
+    foreach ($post_rows as $row) {
+      $rows[] = ['store_type' => 'post_meta', 'id' => (int) $row->id, 'key' => (string) $row->key];
+    }
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists meta by a key prefix across every term; run once per admin action and read fresh on purpose.
+    $term_rows = $wpdb->get_results($wpdb->prepare("SELECT DISTINCT term_id AS id, meta_key AS `key` FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $like));
+    foreach ($term_rows as $row) {
+      $rows[] = ['store_type' => 'term_meta', 'id' => (int) $row->id, 'key' => (string) $row->key];
+    }
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists options by a name prefix; run once per admin action and read fresh on purpose.
+    $option_rows = $wpdb->get_results($wpdb->prepare("SELECT option_name AS `key` FROM {$wpdb->options} WHERE option_name LIKE %s", $like));
+    foreach ($option_rows as $row) {
+      $rows[] = ['store_type' => 'option', 'id' => 0, 'key' => (string) $row->key];
+    }
+
+    return $rows;
+  }
+
+  /**
    * Every record an animation can live in, as the database holds it.
    *
    * Published buckets first, so a mutation by id lands on the live copy before
@@ -340,6 +541,7 @@ final class AnimationsDataHandler
     foreach ($prefixes as [$prefix, $is_draft]) {
       $like = $wpdb->esc_like($prefix) . '%';
 
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists meta by a key prefix across every post; read fresh because a delete follows it.
       $post_rows = $wpdb->get_results(
         $wpdb->prepare(
           "SELECT post_id AS id, meta_key AS `key`, meta_value AS `value`
@@ -378,6 +580,7 @@ final class AnimationsDataHandler
         }
       }
 
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists meta by a key prefix across every term; read fresh because a delete follows it.
       $term_rows = $wpdb->get_results(
         $wpdb->prepare(
           "SELECT tm.term_id AS id, tm.meta_key AS `key`, tm.meta_value AS `value`,
@@ -415,6 +618,7 @@ final class AnimationsDataHandler
       }
 
       // Pages with no post behind them (a latest-posts front page, search, 404, archives) are saved as options under the same prefixes; they were never listed here, so an animation on the front page of a blog was missing from the dashboard.
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No API lists options by a name prefix; read fresh because a delete follows it.
       $option_rows = $wpdb->get_results(
         $wpdb->prepare(
           "SELECT option_name AS `key`, option_value AS `value`

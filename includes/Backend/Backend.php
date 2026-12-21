@@ -56,6 +56,24 @@ final class Backend
 
     // Deferred so custom taxonomies are available.
     add_action('admin_init', [$this, 'register_term_quick_links']);
+    add_action('admin_init', [$this, 'add_privacy_policy_content']);
+  }
+
+  /**
+   * Suggested text for the site's privacy policy (Settings → Privacy → policy guide).
+   *
+   * @return void
+   */
+  public function add_privacy_policy_content(): void
+  {
+    if (!function_exists('wp_add_privacy_policy_content')) {
+      return;
+    }
+
+    $content = '<p>' . esc_html__('This site uses MotionKit to play animations. The animations are stored in this site\'s own database and played by a script served from this site. MotionKit sets no cookies and collects or sends no data about visitors.', 'motionkit') . '</p>'
+      . '<p>' . esc_html__('When an administrator connects this site to the MotionKit editor (editor.motionkit.io), the site address and a connection key are sent to MotionKit so the editor can open and preview the site. This happens only after the administrator chooses to connect.', 'motionkit') . '</p>';
+
+    wp_add_privacy_policy_content('MotionKit', wp_kses_post($content));
   }
 
   /**

@@ -7,13 +7,11 @@ use MotionKit\Common\PluginStatus;
 /**
  * Admin Dashboard Page
  *
- * WordPress admin page with tabbed layout: Connect, Tools. License status
- * renders inline inside the Connect tab.
+ * WordPress admin page with three tabs: Account (Connect until a site is
+ * connected), Animations and Animated Pages.
  *
- * Pure dashboard UI — the authentication layer (OAuth, tokens, license)
- * lives in the MotionKit Connector plugin, reached through the guarded
- * helpers below. With the connector absent, everything reads as
- * "not connected" and the page's only action is the connector-install CTA.
+ * The account connection is what opens the hosted editor. The two data tabs
+ * list and delete what is saved on this site, and work with or without it.
  *
  * Menu: MotionKit
  * URL:  /wp-admin/admin.php?page=motionkit-connect
@@ -47,18 +45,11 @@ final class ConnectPage
     return \MotionKit\Auth\OAuthHandler::get_authorize_url($switch_account);
   }
 
-  // The Data tab (key `tools`) is UI-only here: its data layer (list/delete AJAX + delete_one POST) is registered by the connector's AnimationDataTools, so the tab only renders when that class is present.
-  private static function tools_available(): bool
-  {
-    return class_exists('\MotionKitConnector\Admin\AnimationDataTools');
-  }
-
   public function init(): void
   {
     add_action('admin_menu', [$this, 'register_menu']);
     add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_styles']);
     add_action('admin_enqueue_scripts', [$this, 'enqueue_menu_icon_style']);
-    add_action('admin_init', [$this, 'handle_connector_activate']);
     add_action('current_screen', [$this, 'suppress_foreign_admin_notices']);
     add_action('current_screen', [$this, 'remove_admin_footer']);
   }
@@ -101,9 +92,9 @@ final class ConnectPage
    *
    * Both render_page() and enqueue_admin_styles() need the answer, and they
    * must agree — they used to compute it separately, so the page could enqueue
-   * one tab's assets while drawing another. Connecting is the only useful
-   * action on a disconnected site, so that is the default until a token is
-   * stored, and the animations tab is unreachable until then.
+   * one tab's assets while drawing another. A disconnected site opens on the
+   * connect step, but every tab stays reachable: the animations saved on this
+   * site are listed and deleted here whether or not an account is connected.
    *
    * @return string One of 'animations', 'connect', 'tools'.
    */
@@ -124,20 +115,14 @@ final class ConnectPage
       ? sanitize_text_field(wp_unslash($_GET['tab']))
       : $default_tab;
 
-    if ($tab === 'animations' && !$connected) {
-      return $default_tab;
-    }
-    if ($tab === 'tools' && !self::tools_available()) {
-      return $default_tab;
-    }
-
     return in_array($tab, ['animations', 'connect', 'tools'], true) ? $tab : $default_tab;
   }
 
   /**
    * The tab the page opens on when the link names none.
    *
-   * A disconnected site can only connect, so it opens on the account. A
+   * A disconnected site opens on the connect step, the one thing the editor
+   * needs first. A
    * connected one opens on Animations whether or not anything is animated
    * yet: that tab carries the Open MotionKit Editor button, which the
    * Animated Pages tab does not.
@@ -232,7 +217,7 @@ final class ConnectPage
       ]);
     }
 
-    if ($active_tab === 'tools' && self::tools_available()) {
+    if ($active_tab === 'tools') {
       wp_enqueue_style(
         'motionkit-admin-tools',
         plugins_url('assets/build/admin-tools.css', MOTIONKIT_PLUGIN_FILE),
@@ -248,10 +233,8 @@ final class ConnectPage
         true
       );
 
-      // Where a row's Animations button goes: the Animations tab (stamped with the tab nonce it needs), which admin-tools.js narrows to the row's page. Empty while disconnected, when that tab does not exist.
-      $animations_url = !empty(self::connection_info()['connected'])
-        ? add_query_arg(['tab' => 'animations', '_wpnonce' => wp_create_nonce('motionkit_tab_nav')], admin_url('admin.php?page=motionkit-connect'))
-        : '';
+      // Where a row's Animations button goes: the Animations tab (stamped with the tab nonce it needs), which admin-tools.js narrows to the row's page.
+      $animations_url = add_query_arg(['tab' => 'animations', '_wpnonce' => wp_create_nonce('motionkit_tab_nav')], admin_url('admin.php?page=motionkit-connect'));
 
       wp_localize_script('motionkit-admin-tools', 'motionkitToolsData', [
         'ajaxUrl'       => admin_url('admin-ajax.php'),
@@ -353,22 +336,19 @@ final class ConnectPage
     $active_tab = self::resolve_active_tab();
 
     $tabs = [];
-    // The tab holds the account connection, the editor launch and the license, so it is named for the account; before a connection exists its one job is the connect step.
+    // The tab holds the account connection and the editor launch, so it is named for the account; before a connection exists its one job is the connect step.
     $account_tab = [
       'label' => $connected ? __('Account', 'motionkit') : __('Connect', 'motionkit'),
       'icon'  => '&#128279;',
     ];
-    // Animations is hidden rather than disabled while disconnected — there is no partial state worth showing, and the tab reappears the moment the OAuth callback stores a token.
-    if ($connected) {
-      $tabs['animations'] = ['label' => __('Animations', 'motionkit'), 'icon' => '&#10024;'];
-    } else {
-      // Connecting is the only thing to do on a disconnected site, so it leads.
+    // Connecting is the first thing to do on a disconnected site, so it leads there.
+    if (!$connected) {
       $tabs['connect'] = $account_tab;
     }
-    if (self::tools_available()) {
-      // Named for what the tab holds: the pages (and terms and site-wide records) that carry animation data, and how to remove it. "Tools" said nothing about either.
-      $tabs['tools'] = ['label' => __('Animated Pages', 'motionkit'), 'icon' => '&#128295;'];
-    }
+    // The two tabs that manage what is saved on this site are always there: they read and delete local data, which needs no account.
+    $tabs['animations'] = ['label' => __('Animations', 'motionkit'), 'icon' => '&#10024;'];
+    // Named for what the tab holds: the pages (and terms and site-wide records) that carry animation data, and how to remove it. "Tools" said nothing about either.
+    $tabs['tools'] = ['label' => __('Animated Pages', 'motionkit'), 'icon' => '&#128295;'];
     // Once connected the account is settings, not daily work, so it sits last, under the two animation tabs.
     if ($connected) {
       $tabs['connect'] = $account_tab;
@@ -442,7 +422,7 @@ final class ConnectPage
             case 'animations':
               $this->render_animations_tab();
               break;
-            // $active_tab is already validated against $tabs above, so anything reaching here is a tab that was removed from the list — render the connect step rather than the animations list, which is the one tab a disconnected site must never be shown.
+            // $active_tab is already validated against the three tab keys, so nothing should reach here; the connect step is the safe thing to draw if it ever does.
             default:
               $this->render_connect_tab();
               break;
@@ -462,21 +442,6 @@ final class ConnectPage
   }
 
   // ─── Notices ─────────────────────────────────────────────────
-
-  /**
-   * Whether the MotionKit Connector engine plugin is active.
-   *
-   * The connector ships the animation engine, REST bridge, and runtime — the
-   * editor cannot run anything on the live site without it. Used to swap the
-   * "Launch MotionKit" button for a "Download Connector" prompt until it's
-   * installed.
-   *
-   * @return bool
-   */
-  private function is_connector_active(): bool
-  {
-    return PluginStatus::connector_is_active();
-  }
 
   /**
    * The connector's plugin basename among installed plugins.
@@ -508,68 +473,22 @@ final class ConnectPage
   }
 
   /**
-   * A nonced URL that activates the connector and returns to THIS page.
+   * WordPress's own activation link for the add-on, the same one its row on the Plugins screen carries.
    *
-   * Points at our own admin_init handler (handle_connector_activate) rather
-   * than core's plugins.php?action=activate — because core always redirects
-   * back to the plugins list, whereas we want the user to land right back on
-   * this settings screen (now showing the connected/launch state).
+   * This plugin never switches another plugin on itself: the click goes to
+   * plugins.php, where WordPress checks the nonce and the capability and does
+   * the activation.
    *
    * @return string
    */
   private function connector_activate_url(): string
   {
-    return wp_nonce_url(
-      admin_url('admin.php?page=motionkit-connect&motionkit_activate_connector=1'),
-      'motionkit_activate_connector'
-    );
-  }
-
-  /**
-   * Activate the connector plugin, then redirect back to this settings page.
-   * Triggered by the CTA's "Activate Connector" link.
-   *
-   * @return void
-   */
-  public function handle_connector_activate(): void
-  {
-    if (!isset($_GET['motionkit_activate_connector'])) {
-      return;
-    }
-
-    if (!current_user_can('activate_plugins')) {
-      wp_die(esc_html__('You do not have permission to activate plugins.', 'motionkit'));
-    }
-
-    $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
-    if (!wp_verify_nonce($nonce, 'motionkit_activate_connector')) {
-      wp_die(esc_html__('Security check failed. Please try again.', 'motionkit'));
-    }
-
-    if (!function_exists('activate_plugin')) {
-      require_once ABSPATH . 'wp-admin/includes/plugin.php';
-    }
-
     $basename = $this->connector_basename();
-    $error    = '';
 
-    if (!$this->is_connector_active()) {
-      // Silent activation — don't let a stray activation notice abort the
-      // redirect. activate_plugin() returns a WP_Error on failure.
-      $result = activate_plugin($basename, '', false, true);
-      if (is_wp_error($result)) {
-        $error = $result->get_error_code();
-      }
-    }
-
-    $redirect = admin_url('admin.php?page=motionkit-connect&tab=connect');
-    if ($error !== '') {
-      $redirect = add_query_arg('error', rawurlencode($error), $redirect);
-    }
-    // Nonce-stamp so render_notices() shows any success/action flags; the error
-    // path renders regardless of the nonce (see render_notices()).
-    wp_safe_redirect(wp_nonce_url($redirect, 'motionkit_notice'));
-    exit;
+    return wp_nonce_url(
+      admin_url('plugins.php?action=activate&plugin=' . rawurlencode($basename)),
+      'activate-plugin_' . $basename
+    );
   }
 
   /**
@@ -582,8 +501,8 @@ final class ConnectPage
    * site is connected, and never stands in front of the Connect step.
    *
    * State drives the button:
-   *   - missing  → "Download MotionKit with GSAP" (download page, new tab)
-   *   - inactive → "Activate MotionKit with GSAP" (WP nonced activate link, same tab)
+   *   - missing  → "Download MotionKit with GSAP" (the motionkit.io page, new tab)
+   *   - inactive → "Activate MotionKit with GSAP" (WordPress's own activation link on the Plugins screen, same tab)
    *
    * Prints nothing when the add-on is already active.
    *
@@ -634,9 +553,11 @@ final class ConnectPage
           </p>
         </div>
         <div class="motionkit-connector-cta__action">
-          <a class="motionkit-connector-cta__btn"
-             href="<?php echo esc_url($cta_href); ?>"
-             <?php if ($cta_new_tab): ?>target="_blank" rel="noopener"<?php endif; ?>>
+          <?php if ($cta_new_tab): ?>
+          <a class="motionkit-connector-cta__btn" href="<?php echo esc_url($cta_href); ?>" target="_blank" rel="noopener">
+          <?php else: ?>
+          <a class="motionkit-connector-cta__btn" href="<?php echo esc_url($cta_href); ?>">
+          <?php endif; ?>
             <?php echo esc_html($cta_label); ?>
             <?php if ($is_deactivated): ?>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -710,8 +631,6 @@ final class ConnectPage
     $still_connected = !empty(self::connection_info()['connected']);
     $just_connected = $still_connected && $notice_nonce_valid && isset($_GET['connected']) && is_string(sanitize_text_field(wp_unslash($_GET['connected'])));
     $just_disconnected = $notice_nonce_valid && isset($_GET['disconnected']) && is_string(sanitize_text_field(wp_unslash($_GET['disconnected'])));
-    $license_refresh = $notice_nonce_valid && isset($_GET['license_refresh']) ? sanitize_key(wp_unslash($_GET['license_refresh'])) : '';
-    $refresh_reason = $notice_nonce_valid && isset($_GET['reason']) ? sanitize_text_field(wp_unslash($_GET['reason'])) : '';
     $tools_deleted = $notice_nonce_valid && isset($_GET['tools_deleted']) ? (int) $_GET['tools_deleted'] : 0;
     $tools_all_deleted = $notice_nonce_valid && isset($_GET['tools_all_deleted']) ? (int) $_GET['tools_all_deleted'] : 0;
     $verify = $still_connected && $notice_nonce_valid && isset($_GET['verify']) ? sanitize_text_field(wp_unslash($_GET['verify'])) : '';
@@ -752,32 +671,6 @@ final class ConnectPage
       <div class="motionkit-notice motionkit-notice--info">
         <span class="motionkit-notice-icon">&#8505;</span>
         <?php esc_html_e('Disconnected from MotionKit.', 'motionkit'); ?>
-        <button type="button" class="motionkit-notice-close">&times;</button>
-      </div>
-    <?php endif;
-
-    if ($license_refresh === 'ok'): ?>
-      <div class="motionkit-notice motionkit-notice--success">
-        <span class="motionkit-notice-icon">&#10004;</span>
-        <?php esc_html_e('License status updated from your MotionKit account.', 'motionkit'); ?>
-        <button type="button" class="motionkit-notice-close">&times;</button>
-      </div>
-    <?php elseif ($license_refresh === 'error' && $refresh_reason === 'site_not_launched'): ?>
-      <div class="motionkit-notice motionkit-notice--info">
-        <span class="motionkit-notice-icon">&#8505;</span>
-        <?php esc_html_e('This site has not launched the MotionKit editor yet, so there is no license to check yet. Open the editor once (via "Launch MotionKit" or "Edit with MotionKit" on any page) to finish connecting this site.', 'motionkit'); ?>
-        <button type="button" class="motionkit-notice-close">&times;</button>
-      </div>
-    <?php elseif ($license_refresh === 'error'): ?>
-      <div class="motionkit-notice motionkit-notice--error">
-        <span class="motionkit-notice-icon">&#9888;</span>
-        <?php
-        echo esc_html(sprintf(
-          /* translators: %s: machine-readable error code from the license check. */
-          __('Could not check your license: %s. Your current status is unchanged.', 'motionkit'),
-          $refresh_reason ?: 'unknown error'
-        ));
-        ?>
         <button type="button" class="motionkit-notice-close">&times;</button>
       </div>
     <?php endif;
@@ -825,223 +718,6 @@ final class ConnectPage
     <?php endif;
   }
 
-  // ─── License Tab ─────────────────────────────────────────────
-
-  /**
-   * License state comes from the connected account, not from a key pasted
-   * here — the connect handshake already established who this site belongs
-   * to, and LicenseStatus keeps that account's entitlement mirrored locally.
-   * So this tab reports; it doesn't activate.
-   */
-  private function render_license_tab(): void
-  {
-    // The explicit class_exists guard keeps the LicenseStatus calls below provably safe (and lets static analysis narrow the class) even though is_connected() is already false without the connector.
-    if (!class_exists('\MotionKitConnector\Auth\LicenseStatus') || !self::is_connected()) {
-      return;
-    }
-
-    $state = \MotionKitConnector\Auth\LicenseStatus::get_state();
-    $valid = \MotionKitConnector\Auth\LicenseStatus::is_valid();
-
-    ?>
-    <div class="motionkit-card">
-      <div class="motionkit-card-body">
-        <h3 class="motionkit-card-title">
-          <span class="motionkit-title-icon">&#127881;</span>
-          <?php esc_html_e('License', 'motionkit'); ?>
-        </h3>
-
-        <?php if (\MotionKitConnector\Auth\LicenseStatus::is_indeterminate()): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('We could not reach the MotionKit server recently enough to confirm your license. Premium features stay available while we retry; use "Check again" to retry now.', 'motionkit'); ?>
-          </p>
-        <?php elseif ($valid): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('Your license is active on this site. You have access to all pro features.', 'motionkit'); ?>
-          </p>
-        <?php elseif ($state['limit_exceeded']): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('Your plan\'s site limit is full, so this site does not currently hold a slot. Remove another site from your MotionKit account, or upgrade your plan.', 'motionkit'); ?>
-          </p>
-        <?php elseif ('expired' === $state['status']): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('Your license has expired. Renew it to keep using premium features.', 'motionkit'); ?>
-          </p>
-        <?php elseif ('disabled' === $state['status']): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('Your license has been disabled. Please contact support.', 'motionkit'); ?>
-          </p>
-        <?php elseif ('inactive' === $state['status']): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('Your license is not activated on this site yet. Reconnect the site, or activate it from your MotionKit account, to unlock premium features here.', 'motionkit'); ?>
-          </p>
-        <?php elseif (!$state['exists']): ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e("You're on the Free plan. Upgrade anytime from your MotionKit account to unlock premium presets and pro features.", 'motionkit'); ?>
-          </p>
-        <?php else: ?>
-          <p class="motionkit-card-desc">
-            <?php esc_html_e('The connected account does not have an active MotionKit license.', 'motionkit'); ?>
-          </p>
-        <?php endif; ?>
-
-        <table class="motionkit-license-details">
-          <tbody>
-            <tr>
-              <th scope="row"><?php esc_html_e('Status', 'motionkit'); ?></th>
-              <td>
-                <span class="motionkit-badge <?php echo esc_attr($this->license_badge_class($state, $valid)); ?>">
-                  &#9679; <?php echo esc_html($this->license_status_label($state)); ?>
-                </span>
-              </td>
-            </tr>
-
-            <?php if ($state['plan'] !== ''): ?>
-            <tr>
-              <th scope="row"><?php esc_html_e('Plan', 'motionkit'); ?></th>
-              <td><?php echo esc_html($state['plan']); ?></td>
-            </tr>
-            <?php endif; ?>
-
-            <?php if ($state['exists']): ?>
-            <tr>
-              <th scope="row"><?php esc_html_e('Sites', 'motionkit'); ?></th>
-              <td>
-                <?php
-                if ($state['sites_limit'] > 0) {
-                  echo esc_html(sprintf(
-                    /* translators: 1: sites in use, 2: sites allowed by the plan. */
-                    __('%1$d of %2$d used', 'motionkit'),
-                    $state['sites_used'],
-                    $state['sites_limit']
-                  ));
-                } else {
-                  echo esc_html(sprintf(
-                    /* translators: %d: number of sites in use on an unlimited plan. */
-                    __('%d used (unlimited)', 'motionkit'),
-                    $state['sites_used']
-                  ));
-                }
-                ?>
-              </td>
-            </tr>
-            <?php endif; ?>
-
-            <?php if ($state['expires_at'] !== ''): ?>
-            <tr>
-              <th scope="row"><?php esc_html_e('Expires', 'motionkit'); ?></th>
-              <td>
-                <?php
-                $expires_ts = strtotime($state['expires_at']);
-                echo esc_html($expires_ts ? date_i18n(get_option('date_format'), $expires_ts) : $state['expires_at']);
-                ?>
-              </td>
-            </tr>
-            <?php endif; ?>
-
-            <tr>
-              <th scope="row"><?php esc_html_e('Last checked', 'motionkit'); ?></th>
-              <td>
-                <?php
-                if ($state['checked_at']) {
-                  echo esc_html(sprintf(
-                    /* translators: %s: human-readable time difference, e.g. "5 mins". */
-                    __('%s ago', 'motionkit'),
-                    human_time_diff($state['checked_at'], time())
-                  ));
-                } else {
-                  esc_html_e('Never', 'motionkit');
-                }
-                ?>
-              </td>
-            </tr>
-
-            <?php if (!empty($state['stale']) && $state['exists']): ?>
-            <tr>
-              <th scope="row"></th>
-              <td>
-                <span style="color:#d97706;font-size:12px;">
-                  &#9888;
-                  <?php esc_html_e('Could not reach the MotionKit server recently — showing the last known status. Your features stay active in the meantime.', 'motionkit'); ?>
-                </span>
-              </td>
-            </tr>
-            <?php endif; ?>
-          </tbody>
-        </table>
-
-        <div class="motionkit-form-actions">
-          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-            <?php wp_nonce_field('motionkit_refresh_license'); ?>
-            <input type="hidden" name="action" value="motionkit_refresh_license">
-            <button type="submit" class="motionkit-btn motionkit-btn--outline">
-              <?php esc_html_e('Check again', 'motionkit'); ?>
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-    <?php
-  }
-
-  /**
-   * Human-readable label for the badge. "Site limit reached" wins over the
-   * raw status because it's the actionable part — the license itself is
-   * fine, this site just doesn't hold a slot.
-   *
-   * @param array $state Snapshot from LicenseStatus::get_state().
-   * @return string
-   */
-  private function license_status_label(array $state): string
-  {
-    if ('unknown' === $state['status']) {
-      return __('Unable to verify', 'motionkit');
-    }
-
-    if (!$state['exists']) {
-      return __('Free plan', 'motionkit');
-    }
-
-    if (!empty($state['limit_exceeded'])) {
-      return __('Site limit reached', 'motionkit');
-    }
-
-    switch ($state['status']) {
-      case 'active':
-        return __('Active', 'motionkit');
-      case 'expired':
-        return __('Expired', 'motionkit');
-      case 'disabled':
-        return __('Disabled', 'motionkit');
-      default:
-        return __('Inactive', 'motionkit');
-    }
-  }
-
-  /**
-   * Badge color for the license status. A site that simply never had a
-   * license (free plan) is a normal, expected state — not a problem — so it
-   * gets a neutral badge rather than the warning/error color used for a
-   * license that used to be valid and no longer is (expired/disabled/over
-   * its site limit).
-   *
-   * @param array $state Snapshot from LicenseStatus::get_state().
-   * @param bool  $valid Whether the license is currently valid.
-   * @return string
-   */
-  private function license_badge_class(array $state, bool $valid): string
-  {
-    if ($valid) {
-      return 'motionkit-badge--success';
-    }
-
-    if (!$state['exists']) {
-      return 'motionkit-badge--neutral';
-    }
-
-    return 'motionkit-badge--warning';
-  }
-
   // ─── Connect Tab ─────────────────────────────────────────────
 
   private function render_connect_tab(): void
@@ -1050,7 +726,15 @@ final class ConnectPage
 
     if ($info['connected']) {
       $this->render_connected_state($info);
-      $this->render_license_tab();
+
+      /**
+       * Fires under the connection card on the Account tab of a connected site.
+       *
+       * An add-on that has account details of its own to show draws them here.
+       *
+       * @param array $info The connection: connected, email, connected_at.
+       */
+      do_action('motionkit_account_tab_after_connection', $info);
     } else {
       $this->render_disconnected_state();
     }
@@ -1188,8 +872,23 @@ final class ConnectPage
               <li><strong><?php esc_html_e('Your animations:', 'motionkit'); ?></strong> <?php esc_html_e('what you build in the editor is saved to this site, so it plays for visitors with nothing in between.', 'motionkit'); ?></li>
               <li><strong><?php esc_html_e('Page settings:', 'motionkit'); ?></strong> <?php esc_html_e('which pages have animations, and the triggers you set for them.', 'motionkit'); ?></li>
               <li><strong><?php esc_html_e('A preview key:', 'motionkit'); ?></strong> <?php esc_html_e('lets the editor show this site while you work. No admin password or user details are ever shared.', 'motionkit'); ?></li>
+              <li><strong><?php esc_html_e("This site's address:", 'motionkit'); ?></strong> <?php esc_html_e('sent to the MotionKit service at editor.motionkit.io when you connect, so the editor knows which site to open. Nothing is sent before you connect, and no visitor data is ever sent.', 'motionkit'); ?></li>
             </ul>
           </details>
+          <p class="motionkit-consent-line">
+            <?php
+            // The service a click on the button talks to, with its terms and privacy policy, named before the click.
+            echo wp_kses(
+              sprintf(
+                /* translators: 1: Terms of Use link, 2: Privacy Policy link */
+                __('The editor is a hosted service of MotionKit. See its %1$s and %2$s.', 'motionkit'),
+                '<a href="https://motionkit.io/terms-of-use/" target="_blank" rel="noopener noreferrer">' . esc_html__('Terms of Use', 'motionkit') . '</a>',
+                '<a href="https://motionkit.io/privacy/" target="_blank" rel="noopener noreferrer">' . esc_html__('Privacy Policy', 'motionkit') . '</a>'
+              ),
+              ['a' => ['href' => [], 'target' => [], 'rel' => []]]
+            );
+            ?>
+          </p>
         </div>
 
         <div class="motionkit-form-actions">
@@ -1221,7 +920,7 @@ final class ConnectPage
     $messages = [
       'invalid_state'         => __('Security verification failed. Please try again.', 'motionkit'),
       'token_exchange_failed' => __('Could not complete the connection. Please try again.', 'motionkit'),
-      'limit_exceeded'        => __('Site limit reached. Upgrade your plan to connect more sites.', 'motionkit'),
+      'limit_exceeded'        => __('Your MotionKit account has no free site slot, so the editor could not connect this site.', 'motionkit'),
       'unauthorized'          => __('You do not have permission to perform this action.', 'motionkit'),
       'nonce_failed'          => __('Security check failed. Please try again.', 'motionkit'),
     ];
@@ -1251,7 +950,9 @@ final class ConnectPage
 
   private function render_animations_tab(): void
   {
-    $editor_url = $this->get_editor_url();
+    // Opening the hosted editor needs the account connection; listing and deleting what is saved on this site does not.
+    $connected = self::is_connected();
+    $editor_url = $connected ? $this->get_editor_url() : admin_url('admin.php?page=motionkit-connect&tab=connect');
     ?>
     <div class="motionkit-animations-wrap">
       <!-- Top Action Bar -->
@@ -1267,10 +968,16 @@ final class ConnectPage
             </p>
           </div>
           <div class="motionkit-animations-top-actions">
+            <?php if ($connected): ?>
             <a href="<?php echo esc_url($editor_url); ?>" target="_blank" rel="noopener" class="motionkit-btn motionkit-btn--primary">
               <span class="motionkit-btn-plus">+</span>
               <?php esc_html_e('Open MotionKit Editor', 'motionkit'); ?>
             </a>
+            <?php else: ?>
+            <a href="<?php echo esc_url($editor_url); ?>" class="motionkit-btn motionkit-btn--primary">
+              <?php esc_html_e('Connect to open the editor', 'motionkit'); ?>
+            </a>
+            <?php endif; ?>
           </div>
         </div>
       </div>
