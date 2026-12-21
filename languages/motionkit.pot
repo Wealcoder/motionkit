@@ -2,21 +2,21 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MotionKit – Visual GSAP Animation Builder for Elementor, Divi, Bricks & More 2.1.1\n"
+"Project-Id-Version: MotionKit – Visual Animation Builder for Elementor, Divi, Bricks & More 2.1.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/motionkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T06:00:26+00:00\n"
+"POT-Creation-Date: 2026-12-21T08:50:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: motionkit\n"
 
 #. Plugin Name of the plugin
 #: motionkit.php
-msgid "MotionKit – Visual GSAP Animation Builder for Elementor, Divi, Bricks & More"
+msgid "MotionKit – Visual Animation Builder for Elementor, Divi, Bricks & More"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -39,703 +39,594 @@ msgstr ""
 msgid "https://profiles.wordpress.org/wealcoder/"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:121
+#: includes/Admin/AnimationsDataHandler.php:126
 msgid "Site-wide"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:124
+#: includes/Admin/AnimationsDataHandler.php:129
 msgid "Other pages"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:156
+#: includes/Admin/AnimationsDataHandler.php:161
 msgid "Front page"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:158
+#: includes/Admin/AnimationsDataHandler.php:163
 msgid "Blog (latest posts)"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:160
+#: includes/Admin/AnimationsDataHandler.php:165
 msgid "Search results"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:162
+#: includes/Admin/AnimationsDataHandler.php:167
 msgid "404 page"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:165
+#: includes/Admin/AnimationsDataHandler.php:170
 msgid "Archives"
 msgstr ""
 
 #. translators: %s: the storage slot an option-stored page is saved under
-#: includes/Admin/AnimationsDataHandler.php:169
+#: includes/Admin/AnimationsDataHandler.php:174
 #, php-format
 msgid "Page slot: %s"
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:240
+#: includes/Admin/AnimationsDataHandler.php:245
 msgid "Animation not found."
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:263
+#: includes/Admin/AnimationsDataHandler.php:268
 msgid "Animation removed."
 msgstr ""
 
-#: includes/Admin/AnimationsDataHandler.php:320
+#: includes/Admin/AnimationsDataHandler.php:521
 msgid "Global (Entire Site)"
 msgstr ""
 
 #. translators: %d: WordPress post ID
-#: includes/Admin/AnimationsDataHandler.php:360
+#: includes/Admin/AnimationsDataHandler.php:562
 #, php-format
 msgid "Post #%d"
 msgstr ""
 
 #. translators: %s: WordPress taxonomy term name
-#: includes/Admin/AnimationsDataHandler.php:402
+#: includes/Admin/AnimationsDataHandler.php:605
 #, php-format
 msgid "Term: %s"
 msgstr ""
 
 #. translators: %d: Sequential animation index
-#: includes/Admin/AnimationsDataHandler.php:501
+#: includes/Admin/AnimationsDataHandler.php:705
 #, php-format
 msgid "Animation #%d"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:212
+#: includes/Admin/ConnectPage.php:197
 msgid "Animations on this site:"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:213
+#: includes/Admin/ConnectPage.php:198
 msgid "Animations on this page:"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:214
+#: includes/Admin/ConnectPage.php:199
 msgid "live"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:215
+#: includes/Admin/ConnectPage.php:200
 msgid "draft"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:216
+#: includes/Admin/ConnectPage.php:201
 msgid "WAAPI"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:217
+#: includes/Admin/ConnectPage.php:202
 msgid "GSAP"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:218
-#: includes/Admin/ConnectPage.php:1294
+#: includes/Admin/ConnectPage.php:203
+#: includes/Admin/ConnectPage.php:1001
 msgid "All pages"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:219
+#: includes/Admin/ConnectPage.php:204
 msgid "No animations found on this site. Open MotionKit Editor to create your first animation."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:220
+#: includes/Admin/ConnectPage.php:205
 msgid "No animations match this filter."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:221
-#: includes/Admin/ConnectPage.php:1312
+#: includes/Admin/ConnectPage.php:206
+#: includes/Admin/ConnectPage.php:1019
 msgid "Loading animations..."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:222
-#: includes/Admin/ConnectPage.php:264
-#: includes/Admin/ConnectPage.php:1307
-#: includes/Admin/ConnectPage.php:1374
+#: includes/Admin/ConnectPage.php:207
+#: includes/Admin/ConnectPage.php:247
+#: includes/Admin/ConnectPage.php:1014
+#: includes/Admin/ConnectPage.php:1081
 msgid "Actions"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:223
-#: includes/Admin/ConnectPage.php:1011
+#: includes/Admin/ConnectPage.php:208
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:224
+#: includes/Admin/ConnectPage.php:209
 msgid "Draft"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:225
+#: includes/Admin/ConnectPage.php:210
 msgid "View page"
 msgstr ""
 
 #. translators: 1: rows on the page, 2: rows in total
-#: includes/Admin/ConnectPage.php:227
-#: includes/Admin/ConnectPage.php:267
+#: includes/Admin/ConnectPage.php:212
+#: includes/Admin/ConnectPage.php:250
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:228
+#: includes/Admin/ConnectPage.php:213
 msgid "Are you sure you want to delete this animation?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:229
-#: includes/Admin/ConnectPage.php:271
+#: includes/Admin/ConnectPage.php:214
+#: includes/Admin/ConnectPage.php:254
 msgid "Done!"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:230
+#: includes/Admin/ConnectPage.php:215
 msgid "Action failed. Please try again."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:263
+#: includes/Admin/ConnectPage.php:246
 msgid "No animation data found."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:265
+#: includes/Admin/ConnectPage.php:248
 msgid "Not recorded"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:268
+#: includes/Admin/ConnectPage.php:251
 msgid "Loading more..."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:269
+#: includes/Admin/ConnectPage.php:252
 msgid "Delete this animation data?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:270
+#: includes/Admin/ConnectPage.php:253
 msgid "Deleting..."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:280
-#: includes/Admin/ConnectPage.php:281
-#: includes/Admin/ConnectPage.php:394
+#: includes/Admin/ConnectPage.php:263
+#: includes/Admin/ConnectPage.php:264
+#: includes/Admin/ConnectPage.php:374
 #: includes/Admin/PermalinkNotice.php:53
 msgid "MotionKit"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:291
+#: includes/Admin/ConnectPage.php:274
 msgid "MotionKit Settings"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:292
+#: includes/Admin/ConnectPage.php:275
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:344
+#: includes/Admin/ConnectPage.php:327
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:358
+#: includes/Admin/ConnectPage.php:341
 msgid "Account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:358
+#: includes/Admin/ConnectPage.php:341
 msgid "Connect"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:363
-#: includes/Admin/ConnectPage.php:1424
+#: includes/Admin/ConnectPage.php:349
+#: includes/Admin/ConnectPage.php:1131
 msgid "Animations"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:370
-#: includes/Admin/ConnectPage.php:1361
+#: includes/Admin/ConnectPage.php:351
+#: includes/Admin/ConnectPage.php:1068
 msgid "Animated Pages"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:399
+#: includes/Admin/ConnectPage.php:379
 msgid "MotionKit account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:400
-#: includes/Admin/ConnectPage.php:1083
+#: includes/Admin/ConnectPage.php:380
+#: includes/Admin/ConnectPage.php:767
 msgid "Connected"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:403
+#: includes/Admin/ConnectPage.php:383
 msgid "Not connected"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:456
+#: includes/Admin/ConnectPage.php:436
 msgid "Back to top"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:541
-msgid "You do not have permission to activate plugins."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:546
-#: includes/Admin/ConnectPage.php:1226
-msgid "Security check failed. Please try again."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:602
-#: includes/Admin/ConnectPage.php:604
+#: includes/Admin/ConnectPage.php:521
+#: includes/Admin/ConnectPage.php:523
 msgid "Activate MotionKit with GSAP"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:603
+#: includes/Admin/ConnectPage.php:522
 msgid "The GSAP add-on is installed but not active. Activate it to run GSAP animations on this site: Most Popular presets, custom timelines, the cloud library, page transitions and smooth scroll."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:608
+#: includes/Admin/ConnectPage.php:527
 msgid "Add GSAP animations"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:609
+#: includes/Admin/ConnectPage.php:528
 msgid "Your site is connected and already runs MotionKit animations. Install the free MotionKit with GSAP add-on to also run Most Popular presets, custom timelines, the cloud library, page transitions and smooth scroll."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:610
+#: includes/Admin/ConnectPage.php:529
 msgid "Download MotionKit with GSAP"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:615
+#: includes/Admin/ConnectPage.php:534
 msgid "Optional add-on"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:686
+#: includes/Admin/ConnectPage.php:607
 msgid "This site was removed from your MotionKit dashboard"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:687
+#: includes/Admin/ConnectPage.php:608
 msgid "Connect again below to keep building animations."
 msgstr ""
 
 #. translators: %s: the MotionKit account email.
-#: includes/Admin/ConnectPage.php:733
+#: includes/Admin/ConnectPage.php:652
 #, php-format
 msgid "Connected to MotionKit as %s"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:735
+#: includes/Admin/ConnectPage.php:654
 msgid "Connected to MotionKit"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:742
+#: includes/Admin/ConnectPage.php:661
 msgid "Animations you publish will play on this site. Open the editor on your homepage to build the first one."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:745
+#: includes/Admin/ConnectPage.php:664
 msgid "Open the editor on your homepage"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:754
+#: includes/Admin/ConnectPage.php:673
 msgid "Disconnected from MotionKit."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:762
-msgid "License status updated from your MotionKit account."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:768
-msgid "This site has not launched the MotionKit editor yet, so there is no license to check yet. Open the editor once (via \"Launch MotionKit\" or \"Edit with MotionKit\" on any page) to finish connecting this site."
-msgstr ""
-
-#. translators: %s: machine-readable error code from the license check.
-#: includes/Admin/ConnectPage.php:777
-#, php-format
-msgid "Could not check your license: %s. Your current status is unchanged."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:788
+#: includes/Admin/ConnectPage.php:681
 msgid "Animation data deleted."
 msgstr ""
 
 #. translators: %d is the number of animation records deleted.
-#: includes/Admin/ConnectPage.php:798
+#: includes/Admin/ConnectPage.php:691
 #, php-format
 msgid "Deleted %d animation record."
 msgid_plural "Deleted %d animation records."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ConnectPage.php:807
+#: includes/Admin/ConnectPage.php:700
 msgid "Token verified — your local token matches the MotionKit server."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:813
+#: includes/Admin/ConnectPage.php:706
 msgid "Token mismatch — try disconnecting and reconnecting."
 msgstr ""
 
 #. translators: %s is the reason the verification check failed.
-#: includes/Admin/ConnectPage.php:821
+#: includes/Admin/ConnectPage.php:714
 #, php-format
 msgid "Verification failed: %s"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:851
-msgid "License"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:856
-msgid "We could not reach the MotionKit server recently enough to confirm your license. Premium features stay available while we retry; use \"Check again\" to retry now."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:860
-msgid "Your license is active on this site. You have access to all pro features."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:864
-msgid "Your plan's site limit is full, so this site does not currently hold a slot. Remove another site from your MotionKit account, or upgrade your plan."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:868
-msgid "Your license has expired. Renew it to keep using premium features."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:872
-msgid "Your license has been disabled. Please contact support."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:876
-msgid "Your license is not activated on this site yet. Reconnect the site, or activate it from your MotionKit account, to unlock premium features here."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:880
-msgid "You're on the Free plan. Upgrade anytime from your MotionKit account to unlock premium presets and pro features."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:884
-msgid "The connected account does not have an active MotionKit license."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:891
-#: includes/Admin/ConnectPage.php:1306
-#: includes/Admin/ConnectPage.php:1332
-msgid "Status"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:901
-msgid "Plan"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:908
-msgid "Sites"
-msgstr ""
-
-#. translators: 1: sites in use, 2: sites allowed by the plan.
-#: includes/Admin/ConnectPage.php:914
-#, php-format
-msgid "%1$d of %2$d used"
-msgstr ""
-
-#. translators: %d: number of sites in use on an unlimited plan.
-#: includes/Admin/ConnectPage.php:921
-#, php-format
-msgid "%d used (unlimited)"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:932
-msgid "Expires"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:943
-msgid "Last checked"
-msgstr ""
-
-#. translators: %s: human-readable time difference, e.g. "5 mins".
-#: includes/Admin/ConnectPage.php:949
-#, php-format
-msgid "%s ago"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:953
-msgid "Never"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:965
-msgid "Could not reach the MotionKit server recently — showing the last known status. Your features stay active in the meantime."
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:978
-msgid "Check again"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:998
-msgid "Unable to verify"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1002
-msgid "Free plan"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1006
-msgid "Site limit reached"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1013
-msgid "Expired"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1015
-msgid "Disabled"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1017
-msgid "Inactive"
-msgstr ""
-
-#: includes/Admin/ConnectPage.php:1081
+#: includes/Admin/ConnectPage.php:765
 msgid "Your MotionKit Account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1090
+#: includes/Admin/ConnectPage.php:774
 msgid "You're connected as"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1090
+#: includes/Admin/ConnectPage.php:774
 msgid "You're connected"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1096
+#: includes/Admin/ConnectPage.php:780
 msgid "My Account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1102
+#: includes/Admin/ConnectPage.php:786
 msgid "Connected to the wrong account?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1105
+#: includes/Admin/ConnectPage.php:789
 msgid "Switch Account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1111
+#: includes/Admin/ConnectPage.php:795
 msgid "Want to disconnect for any reason?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1115
+#: includes/Admin/ConnectPage.php:799
 msgid "Are you sure you want to disconnect?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1116
+#: includes/Admin/ConnectPage.php:800
 msgid "Disconnect"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1130
+#: includes/Admin/ConnectPage.php:814
 msgid "Open The Editor"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1135
+#: includes/Admin/ConnectPage.php:819
 msgid "Your site is connected. Open any post or page and click \"Edit with MotionKit\" - or use the button below to launch the editor directly."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1140
-#: includes/Admin/ConnectPage.php:1142
-msgid "Launch Motionkit"
+#: includes/Admin/ConnectPage.php:824
+#: includes/Admin/ConnectPage.php:826
+msgid "Launch MotionKit"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1170
+#: includes/Admin/ConnectPage.php:854
 msgid "Connect your MotionKit Account"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1172
+#: includes/Admin/ConnectPage.php:856
 msgid "Not Connected"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1177
+#: includes/Admin/ConnectPage.php:861
 msgid "Connect this WordPress site with the MotionKit visual editor to create, customize, and manage high-performance animations."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1183
+#: includes/Admin/ConnectPage.php:867
 msgid "MotionKit will save your animations in this site's database. No passwords are shared."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1186
+#: includes/Admin/ConnectPage.php:870
 msgid "What is shared?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1188
+#: includes/Admin/ConnectPage.php:872
 msgid "Your animations:"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1188
+#: includes/Admin/ConnectPage.php:872
 msgid "what you build in the editor is saved to this site, so it plays for visitors with nothing in between."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1189
+#: includes/Admin/ConnectPage.php:873
 msgid "Page settings:"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1189
+#: includes/Admin/ConnectPage.php:873
 msgid "which pages have animations, and the triggers you set for them."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1190
+#: includes/Admin/ConnectPage.php:874
 msgid "A preview key:"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1190
+#: includes/Admin/ConnectPage.php:874
 msgid "lets the editor show this site while you work. No admin password or user details are ever shared."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1198
+#: includes/Admin/ConnectPage.php:875
+msgid "This site's address:"
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:875
+msgid "sent to the MotionKit service at editor.motionkit.io when you connect, so the editor knows which site to open. Nothing is sent before you connect, and no visitor data is ever sent."
+msgstr ""
+
+#. translators: 1: Terms of Use link, 2: Privacy Policy link
+#: includes/Admin/ConnectPage.php:884
+#, php-format
+msgid "The editor is a hosted service of MotionKit. See its %1$s and %2$s."
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:885
+msgid "Terms of Use"
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:886
+msgid "Privacy Policy"
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:897
 msgid "Agree and connect"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1204
+#: includes/Admin/ConnectPage.php:903
 msgid "Safe & Private"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1206
+#: includes/Admin/ConnectPage.php:905
 msgid "You can disconnect at any time, from this screen or from your MotionKit account."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1222
+#: includes/Admin/ConnectPage.php:921
 msgid "Security verification failed. Please try again."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1223
+#: includes/Admin/ConnectPage.php:922
 msgid "Could not complete the connection. Please try again."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1224
-msgid "Site limit reached. Upgrade your plan to connect more sites."
+#: includes/Admin/ConnectPage.php:923
+msgid "Your MotionKit account has no free site slot, so the editor could not connect this site."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1225
+#: includes/Admin/ConnectPage.php:924
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1246
+#: includes/Admin/ConnectPage.php:925
+msgid "Security check failed. Please try again."
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:945
 msgid "An unknown error occurred. Please try again."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1263
+#: includes/Admin/ConnectPage.php:964
 msgid "Active Animations"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1266
+#: includes/Admin/ConnectPage.php:967
 msgid "Every animation MotionKit runs on this site, with where it plays and whether it is live."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1272
+#: includes/Admin/ConnectPage.php:974
 msgid "Open MotionKit Editor"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1283
+#: includes/Admin/ConnectPage.php:978
+msgid "Connect to open the editor"
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:990
 msgid "Bulk Actions"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1284
+#: includes/Admin/ConnectPage.php:991
 msgid "🗑️ Delete"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1287
+#: includes/Admin/ConnectPage.php:994
 msgid "Apply"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1293
+#: includes/Admin/ConnectPage.php:1000
 msgid "Page"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1304
+#: includes/Admin/ConnectPage.php:1011
 msgid "Select All"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1305
-#: includes/Admin/ConnectPage.php:1372
+#: includes/Admin/ConnectPage.php:1012
+#: includes/Admin/ConnectPage.php:1079
 msgid "Title"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1319
-#: includes/Admin/ConnectPage.php:1384
+#: includes/Admin/ConnectPage.php:1013
+#: includes/Admin/ConnectPage.php:1039
+msgid "Status"
+msgstr ""
+
+#: includes/Admin/ConnectPage.php:1026
+#: includes/Admin/ConnectPage.php:1091
 msgid "Load more"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1328
-#: includes/Admin/ConnectPage.php:1411
-#: includes/Admin/OfferBanner.php:288
+#: includes/Admin/ConnectPage.php:1035
+#: includes/Admin/ConnectPage.php:1118
+#: includes/Admin/OfferBanner.php:270
 msgid "Close"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1334
-#: includes/Admin/ConnectPage.php:1373
-#: includes/Admin/ConnectPage.php:1415
+#: includes/Admin/ConnectPage.php:1041
+#: includes/Admin/ConnectPage.php:1080
+#: includes/Admin/ConnectPage.php:1122
 msgid "Type"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1336
+#: includes/Admin/ConnectPage.php:1043
 msgid "Target element"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1338
+#: includes/Admin/ConnectPage.php:1045
 msgid "Location"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1342
+#: includes/Admin/ConnectPage.php:1049
 msgid "Delete"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1343
-#: includes/Admin/ConnectPage.php:1426
+#: includes/Admin/ConnectPage.php:1050
+#: includes/Admin/ConnectPage.php:1133
 msgid "Edit in editor"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1364
+#: includes/Admin/ConnectPage.php:1071
 msgid "Search by title or key..."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1365
+#: includes/Admin/ConnectPage.php:1072
 msgid "Search by title or key"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1378
+#: includes/Admin/ConnectPage.php:1085
 msgid "Loading..."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1394
+#: includes/Admin/ConnectPage.php:1101
 msgid "Danger Zone"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1399
+#: includes/Admin/ConnectPage.php:1106
 msgid "Delete ALL MotionKit animation data on this site — per-page configs, taxonomy configs, and global settings. This cannot be undone."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1402
+#: includes/Admin/ConnectPage.php:1109
 msgid "Delete All Animation Data"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1417
+#: includes/Admin/ConnectPage.php:1124
 msgid "Modified"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1419
+#: includes/Admin/ConnectPage.php:1126
 msgid "Stored as"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1423
+#: includes/Admin/ConnectPage.php:1130
 msgid "Delete data"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1425
+#: includes/Admin/ConnectPage.php:1132
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1444
+#: includes/Admin/ConnectPage.php:1151
 msgid "Delete ALL animation data?"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1446
+#: includes/Admin/ConnectPage.php:1153
 msgid "This will permanently remove every MotionKit animation config on this site (pages, posts, terms, global settings). This action cannot be undone."
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1453
+#: includes/Admin/ConnectPage.php:1160
 msgid "Cancel"
 msgstr ""
 
-#: includes/Admin/ConnectPage.php:1454
+#: includes/Admin/ConnectPage.php:1161
 msgid "Yes, Delete Everything"
 msgstr ""
 
-#: includes/Admin/OfferBanner.php:66
-msgid "Black Friday: MotionKit lifetime plans from $53.40. Pay once, no renewals."
-msgstr ""
-
-#: includes/Admin/OfferBanner.php:75
-msgid "Agency Bundle lifetime at 70 percent off: Animation Addons Pro, MotionKit, BricksFly, Arolax and Axtra themes."
-msgstr ""
-
-#: includes/Admin/OfferBanner.php:139
+#: includes/Admin/OfferBanner.php:121
 msgid "Don't show again"
 msgstr ""
 
@@ -755,17 +646,25 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Backend/Backend.php:118
-#: includes/Plugin.php:354
+#: includes/Backend/Backend.php:73
+msgid "This site uses MotionKit to play animations. The animations are stored in this site's own database and played by a script served from this site. MotionKit sets no cookies and collects or sends no data about visitors."
+msgstr ""
+
+#: includes/Backend/Backend.php:74
+msgid "When an administrator connects this site to the MotionKit editor (editor.motionkit.io), the site address and a connection key are sent to MotionKit so the editor can open and preview the site. This happens only after the administrator chooses to connect."
+msgstr ""
+
+#: includes/Backend/Backend.php:136
+#: includes/Plugin.php:356
 msgid "Connect this site to MotionKit first"
 msgstr ""
 
-#: includes/Backend/Backend.php:119
-#: includes/Backend/Backend.php:123
-#: includes/Plugin.php:342
+#: includes/Backend/Backend.php:137
+#: includes/Backend/Backend.php:141
+#: includes/Plugin.php:344
 msgid "Animate with MotionKit"
 msgstr ""
 
-#: includes/Plugin.php:351
+#: includes/Plugin.php:353
 msgid "Motionkit Editor"
 msgstr ""
