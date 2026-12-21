@@ -1,5 +1,10 @@
 == Changelog ==
 
+= 2.1.9 =
+* Security: The editor connection answers only the MotionKit editor. Local development and staging editor addresses are allowed only while WP_DEBUG is on, and the page preview ignores messages from any other frame.
+* Tweak: The plugin name and description no longer call this plugin a GSAP builder. It plays animations with the Web Animations API, and the description marks every feature that needs the MotionKit with GSAP add-on.
+* Tweak: The description links to the preset library once instead of to every preset demo.
+
 = 2.1.7 =
 * Fixed: The animations this plugin plays run for visitors whether or not the site is connected to a MotionKit account. The connection is only needed to open the editor.
 * Security: Requests that save or delete animation data can only reach MotionKit's own page animation data. Updating is recommended.

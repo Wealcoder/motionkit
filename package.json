@@ -1,6 +1,6 @@
 {
   "name": "motionkit",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "description": "MotionKit WordPress Connector",
   "main": "echo \"Nothing much here.\" && exit 1",
   "devDependencies": {
